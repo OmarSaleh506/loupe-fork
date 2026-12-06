@@ -1,0 +1,538 @@
+.inspector {
+  flex: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-1);
+  border-left: 1px solid var(--line-2);
+  animation: ins-in 0.18s var(--ease);
+}
+@keyframes ins-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+.ins-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* A wide, invisible grip on the hairline; the hairline lights up while you hold it. */
+.ins-resize {
+  position: absolute;
+  left: -4px;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  z-index: 5;
+  cursor: col-resize;
+}
+.ins-resize::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.12s 0.08s;
+}
+.ins-resize:hover::after,
+.resizing-x .ins-resize::after {
+  opacity: 1;
+}
+/* While a divider or handle is dragged (ui/drag.ts): its cursor everywhere, and no text selection anywhere, the
+   editor's contenteditable included. WebKit honours only the prefixed property. */
+.resizing-x,
+.resizing-x * {
+  cursor: col-resize !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+.resizing-y,
+.resizing-y * {
+  cursor: row-resize !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+/* Collapsed: a slim edge that brings the inspector back */
+.ins-reopen {
+  flex: none;
+  width: 28px;
+  display: flex;
+  justify-content: center;
+  padding-top: 14px;
+  color: var(--fg-3);
+  background: var(--bg-1);
+  border-left: 1px solid var(--line-2);
+}
+.ins-reopen:hover {
+  color: var(--accent-text);
+  background: var(--bg-2);
+}
+.ins-head {
+  padding: 12px 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ins-top {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -4px -8px 4px 0;
+}
+.ins-table {
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+.ins-title {
+  margin: 0;
+  font-size: var(--fs-8);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.ins-sub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  min-height: 18px;
+  color: var(--fg-2);
+}
+.ins-pk {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding: 4px 8px;
+  margin-left: -8px;
+  border-radius: var(--r);
+}
+.ins-pk:hover {
+  background: var(--bg-3);
+}
+.ins-scroll {
+  flex: 1;
+  overflow: auto;
+  padding-bottom: 20px;
+}
+/* A section: its head (label, count), then its body; a hairline separates it from the one above. */
+.ins-sec {
+  padding: 14px 18px 16px;
+}
+.ins-sec + .ins-sec {
+  border-top: 1px solid var(--line);
+}
+.ins-sec.jx {
+  margin-top: 0;
+}
+.ins-h {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.ins-n {
+  font: 500 var(--fs-2)/1 var(--mono);
+  color: var(--fg-4);
+}
+
+/* lifecycle: a node rail; each row holds the name (truncated, full name on hover) and its time on one line, and
+ * stacks the time under the name when the inspector is too narrow for both. */
+.life {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  container: life / inline-size;
+}
+.life-row {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 22px;
+}
+.life-row .node {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-3);
+  box-shadow: 0 0 0 3px var(--bg-1);
+  margin-left: 1px;
+}
+.life-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-3);
+}
+.life-time {
+  justify-self: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.life-d {
+  color: var(--fg);
+}
+.life-dot {
+  margin: 0 5px;
+  color: var(--fg-4);
+}
+.life-t {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+}
+.life-z {
+  margin-left: 5px;
+  font: var(--fs-2) var(--mono);
+  color: var(--fg-4);
+}
+.life-gap {
+  margin-left: 4px;
+  padding-left: 18px;
+  height: 18px;
+  border-left: 1px solid var(--line-3);
+  font: var(--fs-2)/18px var(--mono);
+  color: var(--fg-3);
+}
+.life-gap.na {
+  border-left-style: dashed;
+  border-left-color: var(--fg-4);
+}
+.life-approx {
+  margin-right: 3px;
+  color: var(--warn);
+  font-weight: 600;
+}
+.life-z.nz {
+  color: var(--warn);
+  opacity: 0.85;
+}
+@container life (max-width: 300px) {
+  .life-row {
+    grid-template-columns: 9px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 1px;
+    padding: 2px 0;
+  }
+  .life-row .node {
+    align-self: start;
+    margin-top: 5px;
+  }
+  .life-time {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+.life-empty {
+  margin: 0;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.life-more {
+  margin-top: 8px;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.life-more:hover {
+  color: var(--fg);
+}
+.life-unset {
+  margin-top: 6px;
+}
+.life-unset .mono {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* relations */
+.rel {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: calc(100% + 16px);
+  margin-left: -8px;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: var(--r-2);
+  position: relative;
+}
+.rel:hover:not(.empty) {
+  background: var(--bg-3);
+}
+.rel-col {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+.rel-k,
+.rel-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rel-t {
+  color: var(--fg-2);
+}
+.rel-col .arrow {
+  flex: none;
+  margin: 0 6px;
+  color: var(--fg-4);
+}
+.rel-body {
+  grid-column: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+}
+.rel-title {
+  font-weight: 550;
+  font-size: var(--fs-6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rel-sub {
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.rel-go {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--fg-4);
+}
+.rel:hover .rel-go {
+  color: var(--accent-mark);
+}
+
+/* fields: a label column (about 40%, never under 104px or over 168px) and a value column that wraps anywhere, so a
+ * long id or an unbroken token never pushes the layout. The row is focusable: ⌘C copies its value. */
+.fields {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -8px;
+}
+.frow {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(104px, 40%, 168px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+  padding: 5px 8px;
+  min-height: 28px;
+  outline: none;
+}
+.frow + .frow {
+  border-top: 1px solid var(--row-line);
+}
+.frow:hover,
+.frow:focus-visible {
+  background: var(--bg-3);
+}
+.frow:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.fname {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+.fname > svg {
+  flex: none;
+}
+.fname > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fval {
+  min-width: 0;
+  font-size: var(--fs-5);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.fval .long {
+  line-height: 1.5;
+}
+.fval .chips {
+  flex-wrap: wrap;
+}
+/* Instants read like the lifecycle's: they may break between date, time and zone, never inside one. */
+.fval .life-time {
+  white-space: normal;
+}
+.fval .life-d,
+.fval .life-t,
+.fval .life-z {
+  white-space: nowrap;
+}
+/* A full UUID is wider than the value column: it wraps rather than running under the panel's edge. */
+.fval .v-uuid {
+  white-space: normal;
+}
+.v-empty {
+  font-size: var(--fs-3);
+  font-style: italic;
+  color: var(--fg-4);
+}
+
+/* Copy and edit sit over the right edge of the row, shown on hover or when the row has focus. */
+.frow-acts {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.frow:hover .frow-acts,
+.frow:focus-within .frow-acts {
+  opacity: 1;
+}
+.frow-btn {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+  background: var(--bg-4);
+  color: var(--fg-3);
+}
+.frow-btn:hover {
+  color: var(--accent-mark);
+}
+
+/* referenced by */
+.ref-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 16px);
+  margin-left: -8px;
+  min-height: 28px;
+  padding: 4px 8px;
+  border-radius: var(--r-2);
+  text-align: left;
+}
+.ref-row:hover:not(:disabled) {
+  background: var(--bg-3);
+}
+.ref-row:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ref-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ref-n {
+  margin-left: auto;
+  flex: none;
+  font: 500 var(--fs-3) var(--mono);
+  color: var(--fg);
+}
+.ref-n.dim {
+  color: var(--fg-4);
+}
+.ref-n.pending {
+  color: var(--fg-4);
+  animation: ref-pulse 1.1s ease-in-out infinite;
+}
+@keyframes ref-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+.ref-go {
+  flex: none;
+  color: var(--fg-4);
+}
+.ref-row:hover:not(:disabled) .ref-go {
+  color: var(--accent-mark);
+}
+.ref-note {
+  margin: 6px 0 0;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+
+.nulls-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--fg-3);
+}
+.nulls-line span::before {
+  content: "∅ ";
+  color: var(--fg-4);
+}
+.ins-foot {
+  padding: 18px 18px 0;
+  font-size: var(--fs-2);
+}
+.change-cta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.change-cta:hover {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.cc-sum {
+  display: flex;
+  gap: 8px;
+  margin-left: 10px;
+  font-size: var(--fs-3);
+}
+.cc-go {
+  margin-left: auto;
+  color: var(--accent-mark);
+  font-weight: 500;
+}
+.ins-state {
+  padding: 18px;
+  color: var(--fg-3);
+}
+.ins-state p {
+  margin: 8px 0 0;
+  color: var(--fg-2);
+}
+.ins-nokey {
+  margin-top: 10px;
+  font-size: var(--fs-3);
+}

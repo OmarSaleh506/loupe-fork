@@ -1,0 +1,858 @@
+/* Connection switch, sheet and welcome ------------------------------------------ */
+.cs-list {
+  max-height: min(60vh, 420px);
+  overflow: auto;
+}
+.cs-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-right: 4px;
+}
+.cs-row .item {
+  flex: 1;
+  min-width: 0;
+}
+.cs-act {
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--r);
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.cs-act:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+.cs-act[disabled] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.cs-st {
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+.cs-st.open {
+  color: var(--good);
+}
+.cs-st.error {
+  color: var(--bad);
+}
+.cs-dbs {
+  margin: 0 0 4px 14px;
+  padding-left: 6px;
+  border-left: 1px solid var(--line);
+  max-height: 220px;
+  overflow: auto;
+}
+
+.scrim.cs-scrim {
+  align-items: center;
+  padding-top: 0;
+}
+/* Sheet */
+.cs {
+  width: 600px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-3);
+  background: var(--elev);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  animation: pop-in 0.14s var(--ease);
+}
+.cs-live.warn .cm-dot {
+  background: var(--warn);
+}
+.cs input,
+.cs select {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.cs select {
+  cursor: default;
+}
+.cs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-title {
+  font-size: var(--fs-7);
+  font-weight: 600;
+}
+.cs-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 20px 16px;
+  overflow: auto;
+}
+.cs-sub {
+  margin-top: 3px;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+/* One group of fields: a quiet heading on the left, the fields on the right. */
+.cs-sec {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.cs-live + .cs-sec,
+.cs-body > .cs-sec:first-child {
+  border-top: 0;
+}
+.cs-sec h3 {
+  margin: 6px 0 0;
+  font: 600 var(--fs-4)/1.3 var(--sans);
+  color: var(--fg-2);
+}
+.cs-sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .cs-sec {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .cs-sec h3 {
+    margin: 0;
+  }
+}
+.cs-live {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 4px;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  color: var(--fg-2);
+  background: var(--good-bg);
+}
+.cs-live.warn {
+  background: var(--warn-bg);
+}
+.cs-f {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.cs-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cs-two.host {
+  grid-template-columns: 1fr 96px;
+}
+.cs .field {
+  height: 28px;
+}
+.cs .field select {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--fg);
+  font-size: var(--fs-4);
+}
+.cs-note {
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.cs .cs-analyze {
+  margin: 4px 0 0;
+  align-items: flex-start;
+  font-size: var(--fs-4);
+  cursor: default;
+}
+.cs-analyze .tg {
+  flex: none;
+  margin-top: 2px;
+}
+/* Reachable by keyboard: hidden visually, not removed. */
+.cs-analyze input {
+  display: block;
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.cs-analyze input:focus-visible + .tg {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cs-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.cs-result svg {
+  flex: none;
+  margin-top: 2px;
+}
+.cs-result b {
+  font-weight: 600;
+}
+.cs-result-detail {
+  margin-top: 2px;
+  color: var(--fg-2);
+}
+.cs-result.ok {
+  color: var(--good);
+  background: var(--good-bg);
+}
+.cs-result.bad {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.cs-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--line);
+}
+.cs-left {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cs-confirm {
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+}
+.cs-danger {
+  color: var(--bad);
+}
+.cs-danger:hover {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.cs-fine {
+  padding: 0 20px 12px;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+
+/* Welcome: the Connection Manager in place, and the messages shared with a tab's state */
+.wl {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.wl-note {
+  margin: 0;
+  color: var(--fg-3);
+  font-size: var(--fs-4);
+  line-height: 1.5;
+}
+.wl-err {
+  color: var(--bad);
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.wl-pw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.wl-pw .field {
+  width: 220px;
+}
+.wl-pw input {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.wl-acts {
+  display: flex;
+  gap: 4px;
+}
+
+/* Database field and the list read from the server */
+.dbf-row {
+  display: flex;
+  gap: 6px;
+}
+.dbf-row .field {
+  flex: 1;
+  min-width: 0;
+}
+.dbf-row .btn {
+  flex: none;
+  height: 28px;
+  gap: 5px;
+}
+.dbp {
+  margin-top: 8px;
+  border-radius: var(--r-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--bg-1);
+  overflow: hidden;
+}
+.dbp-msg,
+.dbp-err,
+.dbp-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+}
+.dbp-msg span:nth-child(2),
+.dbp-msg > span:first-child:not(.spin) {
+  flex: 1;
+}
+.dbp-err {
+  flex-direction: column;
+  align-items: stretch;
+}
+.dbp-err .cs-result {
+  margin: 0;
+}
+.dbp-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dbp .spin {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-3);
+  border-top-color: var(--accent);
+}
+.dbp-search.field {
+  margin: 8px;
+  height: 28px;
+}
+.dbp-list {
+  max-height: 210px;
+  overflow: auto;
+  padding: 0 4px 4px;
+}
+.dbp-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--r);
+  text-align: left;
+  color: var(--fg);
+  font-size: var(--fs-4);
+}
+.dbp-item .grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+.dbp-item.hot {
+  background: var(--sel-hover);
+}
+.dbp-item.on {
+  color: var(--accent-text);
+}
+.dbp-item .tag {
+  height: 16px;
+  font-size: var(--fs-2);
+}
+.dbp-empty {
+  padding: 10px 8px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.dbp-foot {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+}
+.dbp-foot .toggle {
+  flex: none;
+  font-size: var(--fs-4);
+  margin-left: 0;
+}
+
+/* Connection Manager: over the workspace (which stays mounted underneath), or in place of an empty window */
+.scrim.cm-layer {
+  /* Below popovers, tips and other sheets; above everything in the workspace. */
+  z-index: 45;
+  top: 40px;
+  left: 52px;
+  bottom: 26px;
+  display: block;
+  padding: 0;
+  overflow: auto;
+  background: var(--bg);
+  animation: none;
+}
+.cm {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 26px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cm-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.cm-title {
+  margin: 0;
+  font-size: var(--fs-8);
+  font-weight: 600;
+}
+.cm-sub {
+  margin-top: 3px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.cm-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cm-acts .btn {
+  gap: 5px;
+}
+.cm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.cm-search.field {
+  flex: 1 1 260px;
+  height: 28px;
+}
+.cm-search input {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.cm-filter {
+  flex: none;
+}
+.cm-filter .cm-n {
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+  font-variant-numeric: tabular-nums;
+}
+.cm-filter button.prod.on {
+  color: var(--bad);
+}
+/*
+ * The gallery: compact cards on a quiet surface, as many columns as the width allows (4 at a full window, 2–3 when
+ * compact, 1 only when narrow). A card is not a bordered box with buttons: a soft raised tile whose whole surface
+ * opens the connection, with one ··· for the rest. Host, user and port live in the editor, not here.
+ */
+.cm-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 4px;
+}
+.cm-group-h {
+  margin: 0 0 8px;
+  padding: 0 2px;
+  font: 600 var(--fs-2)/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.cm-group-h .cm-n {
+  margin-left: 4px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--fg-4);
+  font-variant-numeric: tabular-nums;
+}
+.cm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 268px), 1fr));
+  gap: 8px;
+  align-items: start;
+}
+.cm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 6px 10px 12px;
+  border-radius: var(--r-3);
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background 0.12s, box-shadow 0.12s;
+}
+.cm-card:hover,
+.cm-card.menu {
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.cm-card:active:not(:has(.cm-more:active, .cs-act:active, .cm-confirm :active)) {
+  background: var(--bg-3);
+}
+/* Open: lifted to the page with a firmer edge, so the databases you have open stand apart at a glance. */
+.cm-card.live {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-3), var(--shadow-seg);
+}
+/* The connection whose workspace is in front. */
+.cm-card.cur {
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  box-shadow: inset 0 0 0 1px var(--accent-line), var(--shadow-seg);
+}
+.cm-card:has(.cm-open:focus-visible) {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+.cm-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 22px;
+}
+.cm-eng {
+  display: flex;
+  flex: none;
+}
+/* The name is the card's button; its ::after stretches over the whole card, so the tile is one click target. */
+.cm-open {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  text-align: left;
+  color: var(--fg);
+}
+.cm-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.cm-open:focus-visible {
+  outline: 0;
+}
+.cm-nm {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
+  font-size: var(--fs-6);
+}
+/* Everything else on a card sits above the stretched button. */
+.cm-card :is(button:not(.cm-open), [data-tip]:not(.cm-open), .cm-pending, .cm-test, .cm-confirm) {
+  position: relative;
+  z-index: 1;
+}
+.cm-more.btn {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--fg-3);
+  opacity: 0;
+  transition: opacity 0.12s, background 0.12s;
+}
+.cm-card:hover .cm-more,
+.cm-card.menu .cm-more,
+.cm-card:focus-within .cm-more {
+  opacity: 1;
+}
+.cm-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 15px;
+  padding-right: 6px;
+  font-size: var(--fs-3);
+}
+.cm-meta .cs-act {
+  height: 15px;
+  padding: 0 4px;
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+.cm-meta .cs-act:hover {
+  color: var(--fg-2);
+}
+.cm-st {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.cm-st.open {
+  color: var(--good);
+}
+.cm-st.bad {
+  color: var(--bad);
+}
+.cm-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fg-4);
+}
+.cm-dot.open {
+  background: var(--good);
+}
+.cm-dot.bad {
+  background: var(--bad);
+}
+.cm-dot.idle {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--fg-4);
+}
+.cm-dot.busy {
+  background: var(--accent);
+  animation: tab-pulse 1.1s ease-in-out infinite;
+}
+.cm-pending,
+.cm-test {
+  font-size: var(--fs-3);
+  line-height: 1.4;
+  padding-right: 6px;
+  overflow-wrap: anywhere;
+}
+.cm-test svg {
+  vertical-align: -2px;
+}
+.cm-pending {
+  color: var(--warn);
+}
+.cm-test.ok {
+  color: var(--good);
+}
+.cm-test.bad {
+  color: var(--bad);
+}
+.cm-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+  padding: 8px 10px;
+  border-radius: var(--r);
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--fg-2);
+  background: var(--bad-bg);
+}
+.cm-confirm span {
+  flex: 1 1 100%;
+}
+.cm-none,
+.cm-empty {
+  padding: 16px 0;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.cm-none {
+  padding: 48px 0;
+  text-align: center;
+}
+@media (max-width: 860px) {
+  .cm {
+    padding: 20px 18px 32px;
+  }
+}
+
+/* Import */
+.cs.im {
+  width: 760px;
+  max-height: calc(100vh - 150px);
+}
+.im-file {
+  font-size: var(--fs-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 50%;
+}
+.im .toggle .tg.mixed {
+  background: var(--accent);
+  box-shadow: none;
+}
+.im-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+}
+.im .toggle {
+  margin-left: 0;
+  cursor: default;
+}
+.im .toggle input:disabled + .tg {
+  opacity: 0.35;
+}
+.im-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.im-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--row-line);
+}
+.im-row:last-child {
+  border-bottom: 0;
+}
+.im-row.off .im-main,
+.im-row.off .engine {
+  opacity: 0.6;
+}
+.im-chk,
+.im-row .engine,
+.im-row .tag {
+  margin-top: 1px;
+}
+.im-chk .tg {
+  margin-top: 3px;
+}
+.im-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.im-name {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-weight: 550;
+  min-width: 0;
+}
+.im-group {
+  font-weight: 400;
+  font-size: var(--fs-3);
+}
+.im-target {
+  font-size: var(--fs-3);
+  color: var(--fg-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.im-flag {
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.im-flag.warn {
+  color: var(--warn);
+}
+.im-flag.bad {
+  color: var(--bad);
+}
+.im-error {
+  margin: 0 18px 10px;
+}
+
+/* Environments, per-tab connection state */
+.cs-st.lost {
+  color: var(--bad);
+}
+.seg.sm {
+  flex: none;
+}
+.seg.sm button {
+  height: 20px;
+  padding: 0 7px;
+  font-size: var(--fs-3);
+}
+.cs-confirm.warn {
+  color: var(--warn);
+}
+.ts {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+}
+.ts-in {
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ts-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-7);
+  font-weight: 600;
+}
+.ts-target {
+  font-size: var(--fs-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}

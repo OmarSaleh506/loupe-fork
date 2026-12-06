@@ -1,0 +1,687 @@
+/* Activity: an operational view. Neutral by default; colour only where something needs attention: --bad for waits,
+   --warn for long runs and long-open transactions, the accent for blockers and the selection. */
+.act {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--bg);
+}
+.act-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.act .grow {
+  flex: 1;
+}
+.act .trunc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.act .warn {
+  color: var(--warn);
+}
+.act .bad {
+  color: var(--bad);
+}
+
+/* Header ------------------------------------------------------------------------------------------------------------ */
+.act-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.act-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--fg-2);
+}
+.act-title b {
+  font-size: var(--fs-6);
+  font-weight: 600;
+  color: var(--fg);
+}
+.act-conn {
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.act-scope {
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  white-space: nowrap;
+}
+.act-scope.part {
+  color: var(--warn);
+  background: var(--warn-bg);
+  box-shadow: none;
+}
+.act-stamp {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.act-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fg-4);
+}
+.act-live.on {
+  background: var(--good);
+  box-shadow: 0 0 0 3px var(--good-bg);
+}
+
+/* Messages ---------------------------------------------------------------------------------------------------------- */
+.act-msg {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 16px 0;
+  padding: 8px 10px 8px 12px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.act-msg.bad {
+  background: var(--bad-bg);
+}
+.act-msg.bad > svg {
+  flex: none;
+  color: var(--bad);
+}
+.act-msg b {
+  font-weight: 550;
+  color: var(--fg);
+}
+.act-msg > span {
+  flex: 1;
+}
+.act-notes {
+  margin: 10px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.act-notes p {
+  margin: 0;
+  display: flex;
+  gap: 6px;
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.act-notes svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--fg-4);
+}
+.act-skel {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 16px;
+}
+.act-skel i {
+  height: 70px;
+  border-radius: var(--r-2);
+  background: linear-gradient(90deg, var(--bg-2), var(--bg-3), var(--bg-2));
+  background-size: 200% 100%;
+  animation: act-shimmer 1.4s linear infinite;
+}
+@keyframes act-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .act-skel i {
+    animation: none;
+  }
+}
+.act-skel i:nth-child(n + 2) {
+  grid-column: span 3;
+}
+.act-skel i:first-child {
+  grid-column: 1 / -1;
+  height: 64px;
+}
+
+/* Body: the overview and blocking stay put; the session list takes the rest and scrolls on its own. ------------------ */
+.act-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  transition: opacity 0.15s;
+}
+.act-body.stale {
+  opacity: 0.6;
+}
+
+.act-ov {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 12px 16px 0;
+  border-radius: var(--r-2);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.act-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 12px 10px;
+  text-align: left;
+  box-shadow: 1px 0 0 var(--line);
+}
+.act-tile:hover {
+  background: var(--bg-2);
+}
+.act-tile.on {
+  background: var(--bg-1);
+  box-shadow: 1px 0 0 var(--line), inset 0 -2px 0 var(--accent);
+}
+.act-tl {
+  font: 550 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-4);
+  white-space: nowrap;
+}
+.act-tv {
+  font: 500 var(--fs-9)/1.1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.act-ts {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+/* A problem shows in its number and a hairline on top, not a filled tile. */
+.act-tile.warn .act-tv {
+  color: var(--warn);
+}
+.act-tile.bad .act-tv {
+  color: var(--bad);
+}
+.act-tile.warn {
+  box-shadow: 1px 0 0 var(--line), inset 0 2px 0 color-mix(in srgb, var(--warn) 70%, transparent);
+}
+.act-tile.bad {
+  box-shadow: 1px 0 0 var(--line), inset 0 2px 0 var(--bad);
+}
+
+.act-sec {
+  padding: 14px 16px 0;
+}
+.act-h {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font: 600 var(--fs-3)/1 var(--sans);
+  color: var(--fg-2);
+}
+.act-h svg {
+  align-self: center;
+  color: var(--fg-3);
+}
+.act-hn {
+  font: 500 var(--fs-2)/1 var(--mono);
+  color: var(--fg-4);
+}
+
+/* Status dots: one place for the session's condition, in the list, the trees and the inspector. */
+.act-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-4);
+  justify-self: center;
+}
+.act-dot.active {
+  background: var(--good);
+}
+.act-dot.blocked {
+  background: var(--bad);
+}
+.act-dot.blocking {
+  background: var(--accent);
+  box-shadow: 0 0 0 2.5px var(--accent-bg);
+}
+.act-dot.idle-tx {
+  background: var(--warn);
+}
+.act-dot.idle {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--fg-4);
+}
+.act-dot.hidden {
+  background: var(--line-2);
+}
+
+/* Blocking: one tree per root blocker; waiters indented under what they wait for. -------------------------------- */
+.act-block {
+  flex: none;
+}
+.bk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 34vh;
+  overflow: auto;
+  margin-top: 9px;
+}
+.bk-tree {
+  border-radius: var(--r-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 3px 0;
+}
+.bk-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 7px 64px minmax(80px, 160px) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding-right: 10px;
+  text-align: left;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+}
+.bk-row:hover {
+  background: var(--bg-2);
+}
+.bk-row.hl {
+  background: var(--accent-bg);
+}
+.bk-row.sel {
+  background: var(--sel-bg);
+  color: var(--fg);
+}
+.bk-row.root .bk-id,
+.bk-row.root .bk-who {
+  color: var(--fg);
+  font-weight: 550;
+}
+.bk-elbow {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 15px;
+  border-left: 1px solid var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+  border-bottom-left-radius: 4px;
+}
+.bk-id {
+  font-size: var(--fs-4);
+}
+.bk-who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-state {
+  white-space: nowrap;
+}
+.bk-state b {
+  font-family: var(--mono);
+  font-weight: 550;
+  color: var(--bad);
+}
+.bk-state.warn {
+  color: var(--warn);
+  font-weight: 550;
+}
+.bk-sql {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.bk-sql.last,
+.act-sql.last {
+  font-style: italic;
+  color: var(--fg-4);
+}
+
+/* Sessions ---------------------------------------------------------------------------------------------------------- */
+.act-ses {
+  flex: 1;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+}
+.act-tools {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.act-chips {
+  display: flex;
+  gap: 3px;
+}
+.act-chip {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.act-chip:hover {
+  color: var(--fg);
+  background: var(--bg-2);
+}
+.act-chip.on {
+  color: var(--accent-text);
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.act-search {
+  width: 240px;
+}
+.act-table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--r-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow: hidden;
+}
+.act-tr {
+  --act-cols: 22px 74px 158px minmax(70px, 1fr) minmax(70px, 1fr) minmax(70px, 1fr) 92px 92px minmax(90px, 1.3fr) minmax(140px, 3fr);
+  display: grid;
+  grid-template-columns: var(--act-cols);
+  align-items: center;
+  column-gap: 10px;
+  height: 32px;
+  padding: 0 10px 0 4px;
+  border-bottom: 1px solid var(--row-line);
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+}
+.act-tr > span {
+  min-width: 0;
+}
+.act-th {
+  flex: none;
+  height: 30px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line-2);
+}
+.act-th > button,
+.act-th > span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font: 550 var(--fs-2)/1 var(--sans);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--fg-4);
+  white-space: nowrap;
+}
+.act-th > button:hover,
+.act-th > button.on {
+  color: var(--fg-2);
+}
+.act-th > .right,
+.act-tr > .right {
+  justify-content: flex-end;
+  text-align: right;
+}
+.act-arrow {
+  color: var(--accent-mark);
+}
+.act-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: 0;
+}
+.act-rows > .act-tr {
+  cursor: default;
+}
+.act-rows > .act-tr:hover {
+  background: var(--bg-2);
+}
+.act-rows > .act-tr.sel {
+  background: var(--sel-bg);
+  color: var(--fg);
+}
+.act-rows:focus .act-tr.sel {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.act-tr.sys {
+  color: var(--fg-3);
+}
+.act-tr .mono {
+  font-size: var(--fs-3);
+  font-variant-numeric: tabular-nums;
+}
+.act-sql {
+  color: var(--fg-2);
+}
+.act-kind {
+  margin-left: 5px;
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+.act-badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  border-radius: var(--r-1);
+  font-size: var(--fs-2);
+  line-height: 16px;
+  color: var(--fg-3);
+  background: var(--bg-2);
+}
+.act-badge.active {
+  color: var(--good);
+  background: var(--good-bg);
+}
+.act-badge.blocked {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.act-badge.blocking {
+  color: var(--accent-text);
+  background: var(--accent-bg);
+}
+.act-badge.idle-tx {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+.act-badge.idle,
+.act-badge.hidden {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.act-empty {
+  padding: 30px;
+  text-align: center;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+
+/* Inspector --------------------------------------------------------------------------------------------------------- */
+.si {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.si-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 12px 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.si-title {
+  margin: 0;
+  font-size: var(--fs-6);
+  font-weight: 600;
+  color: var(--fg);
+}
+.si-x {
+  margin-left: auto;
+  color: var(--fg-3);
+}
+.si-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 16px 16px;
+}
+.si-note {
+  margin: 10px 0 0;
+  padding: 7px 10px;
+  border-radius: var(--r);
+  background: var(--bg-2);
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+.si-dl {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 12px 0 0;
+  font-size: var(--fs-4);
+}
+.si-dl dt {
+  color: var(--fg-3);
+}
+.si-dl dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+}
+.si-sec {
+  margin-top: 18px;
+}
+.si-sec .act-h {
+  margin-bottom: 8px;
+}
+.si-chain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--fs-4);
+}
+.si-chain li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--line-2);
+}
+.si-why {
+  color: var(--fg-2);
+  line-height: 1.45;
+}
+.si-why b {
+  font-family: var(--mono);
+  font-weight: 550;
+  color: var(--bad);
+}
+.si-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: var(--r);
+  text-align: left;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.si-link:hover:not([disabled]) {
+  background: var(--bg-2);
+}
+.si-link.root {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.si-root {
+  font: 600 var(--fs-1)/15px var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.si-hint {
+  margin: 0;
+  font-size: var(--fs-3);
+  line-height: 1.5;
+  color: var(--warn);
+}
+.si-hint .mono {
+  color: var(--fg-2);
+}
+.si-sql {
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: var(--r-2);
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: var(--fs-4)/1.55 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+}
+.si-acts {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.si-none {
+  margin: 0;
+  font-size: var(--fs-4);
+}

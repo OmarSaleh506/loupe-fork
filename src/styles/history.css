@@ -1,0 +1,361 @@
+/* Query history: a dense list beside a reading pane --------------------------- */
+.hv {
+  --hv-cols: 64px 150px 150px 66px 86px 10px minmax(0, 1fr);
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.hv-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+}
+.hv-title {
+  margin-right: 6px;
+  font-size: var(--fs-6);
+  font-weight: 600;
+}
+.hv-bar input,
+.hv-bar select {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.hv-bar select {
+  cursor: default;
+}
+.hv-search {
+  width: 240px;
+}
+.hv-sel {
+  width: 170px;
+}
+.hv-sel select {
+  flex: 1;
+  min-width: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--fg);
+  font-size: var(--fs-4);
+}
+.hv-bar .toggle {
+  margin-left: 4px;
+}
+.hv-count {
+  margin-left: auto;
+  font-size: var(--fs-3);
+  white-space: nowrap;
+}
+.hv-chk {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--line-3);
+  color: var(--accent-fg);
+}
+.hv-chk.on {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+/* Body */
+.hv-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 32%, 460px);
+}
+.hv-listwrap {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+}
+.hv-cols {
+  display: grid;
+  grid-template-columns: var(--hv-cols);
+  align-items: center;
+  column-gap: 10px;
+  padding: 0 14px;
+}
+.hv-head {
+  flex: none;
+  height: 28px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-1);
+}
+.hv-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: 0;
+}
+.hv-day {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 14px 5px;
+  background: var(--bg);
+  box-shadow: 0 1px 0 var(--row-line);
+}
+.hv-row {
+  width: 100%;
+  height: 28px;
+  text-align: left;
+  color: var(--fg-2);
+  border-bottom: 1px solid var(--row-line);
+}
+.hv-row:hover {
+  background: var(--bg-2);
+}
+.hv-row.on {
+  background: var(--sel-bg);
+  color: var(--fg);
+}
+.hv-row.on:hover {
+  background: var(--sel-hover);
+}
+.hv-row.internal {
+  opacity: 0.58;
+}
+.hv-row.internal.on {
+  opacity: 0.9;
+}
+.hv-time {
+  color: var(--fg-3);
+}
+.hv-conn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hv-cn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hv-origin {
+  justify-self: start;
+  max-width: 100%;
+  padding: 3px 6px;
+  border-radius: var(--r-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 var(--fs-2)/1 var(--sans);
+  color: var(--fg-2);
+  background: var(--tag-bg);
+}
+.hv-origin.int {
+  color: var(--fg-3);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.hv-ms,
+.hv-n {
+  color: var(--fg-3);
+  font-size: var(--fs-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hv-row.failed .hv-n {
+  color: var(--bad);
+}
+.hv-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--good);
+}
+.hv-dot.bad {
+  background: var(--bad);
+}
+.hv-dot.warn {
+  background: var(--warn);
+}
+.hv-dot.off {
+  background: var(--line);
+}
+.hv-sql {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.hv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+  color: var(--fg-3);
+}
+.hv-empty p {
+  margin: 0;
+  max-width: 320px;
+  line-height: 1.5;
+}
+.hv-fail {
+  color: var(--bad);
+}
+
+/* Reading pane */
+.hv-detail {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.hv-d {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px 24px;
+}
+.hv-dh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hv-status {
+  font-weight: 600;
+  color: var(--good);
+}
+.hv-status.bad {
+  color: var(--bad);
+}
+.hv-acts {
+  display: flex;
+  gap: 6px;
+}
+.hv-facts {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 6px 10px;
+  margin: 0;
+}
+.hv-facts dt {
+  color: var(--fg-3);
+}
+.hv-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hv-err {
+  padding: 8px 10px;
+  border-radius: var(--r);
+  color: var(--bad);
+  background: var(--bad-bg);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hv-sqlbox {
+  margin: 0;
+  max-height: 52vh;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: var(--fs-4)/1.55 var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+}
+.hv-params {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.hv-params span:first-child {
+  display: inline-block;
+  min-width: 22px;
+}
+
+/* Script runs: one row per run, its statements in the reading pane. */
+.hv-runs {
+  grid-template-columns: 112px 150px 120px 66px 86px 10px minmax(0, 1fr);
+}
+.hv-summary {
+  margin: 0;
+  line-height: 1.45;
+}
+.hv-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hv-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hv-sn {
+  min-width: 26px;
+  color: var(--fg-3);
+  text-align: right;
+}
+.hv-st {
+  flex: 1;
+  min-width: 0;
+}
+.hv-fate.committed {
+  color: var(--good);
+}
+.hv-fate.rolledBack {
+  color: var(--fg-2);
+}
+.hv-fate.unknown {
+  color: var(--warn);
+}
+.hv-shape {
+  display: block;
+  margin: 3px 0 0 41px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.hv-steps .hv-err,
+.hv-snote {
+  margin: 4px 0 0 41px;
+  font-size: var(--fs-4);
+  line-height: 1.4;
+}
+
+@media (max-width: 1300px) {
+  .hv {
+    --hv-cols: 58px 120px 130px 10px minmax(0, 1fr);
+  }
+  .hv-runs {
+    grid-template-columns: 100px 120px 110px 10px minmax(0, 1fr);
+  }
+  .hv-ms,
+  .hv-n {
+    display: none;
+  }
+}

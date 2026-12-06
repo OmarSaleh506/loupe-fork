@@ -1,0 +1,636 @@
+/*
+ * Colour carries meaning, not decoration:
+ *   ink      hierarchy (four steps)
+ *   accent   where you are: selection, focus, the current position
+ *   state    good / warn / bad, only on values that are states
+ *   change   added / removed / changed, only in comparisons
+ *   type     subdued hues for JSON values, which declare no types of their own.
+ *            Relational cells stay in ink: the column header already says what they are.
+ */
+/*
+ * Rosewood / Burgundy: warm porcelain chrome, a warm white page for data, plum-black ink, one deep burgundy accent
+ * taken from the app icon's arch (#8a2a3b: white on it 8.5:1; its text form 8.7:1 on the page). Surfaces stay
+ * near-neutral (a trace of warmth, never pink); burgundy marks only where you are. Danger is vermilion #c1391c,
+ * lighter and more orange than the brand, so a Production action never reads as "selected". SQL keywords take a
+ * deep teal, the one cool note, so burgundy table names stand out in a query instead of drowning in it.
+ */
+:root,
+[data-theme="light"] {
+  --bg: #fdfcfb;
+  --bg-1: #f6f3f1;
+  --bg-2: #f2eeec;
+  --bg-3: #ebe6e3;
+  --bg-4: #e2dcd9;
+  --elev: rgba(255, 254, 253, 0.97);
+  --tip: #251b1e;
+  --tip-fg: #f6f1f2;
+  --line: rgba(48, 26, 32, 0.085);
+  --line-2: rgba(48, 26, 32, 0.13);
+  --line-3: rgba(48, 26, 32, 0.22);
+  --row-line: rgba(48, 26, 32, 0.055);
+  --col-line: rgba(48, 26, 32, 0.04);
+  --hatch: rgba(48, 26, 32, 0.07);
+  --shadow-pop: 0 0 0 1px rgba(48, 26, 32, 0.1), 0 12px 32px rgba(48, 26, 32, 0.13), 0 2px 6px rgba(48, 26, 32, 0.06);
+  --shadow-seg: 0 1px 2px rgba(48, 26, 32, 0.12), 0 0 0 0.5px rgba(48, 26, 32, 0.12);
+  --shadow-pin: 6px 0 10px -6px rgba(48, 26, 32, 0.18);
+  --scrim: rgba(244, 240, 238, 0.6);
+  --scroll: rgba(48, 26, 32, 0.14);
+
+  --fg: #1e1517;
+  --fg-2: #463a3d;
+  --fg-3: #6b5f62;
+  --fg-4: #978b8e;
+
+  --accent: #8a2a3b;
+  --accent-2: #74202f;
+  --accent-fg: #ffffff;
+  --accent-text: #85283a;
+  /* Accent as text or an icon (the fill above is for surfaces and edges). */
+  --accent-mark: #85283a;
+  --accent-bg: rgba(138, 42, 59, 0.055);
+  --accent-line: rgba(138, 42, 59, 0.38);
+  --sel-bg: #f4eaeb;
+  --sel-hover: #f0e3e4;
+  /* The text selection in the code editor, drawn behind the text: it has to stand out from --bg, which --sel-bg (a row tint) does not. */
+  --sel-ed: #ddc1c5;
+
+  --t-str: #3f6b48;
+  --t-num: #9a5222;
+  --t-bool: #256873;
+  --t-null: #7d7275;
+  --t-key: #4a5363;
+  --t-punct: #9a8f92;
+  --sx-kw: #22636d;
+  --sx-str: #4a6c35;
+  --sx-num: #9e4f22;
+  --sx-cm: #8a7e81;
+  --sx-op: #5a4d51;
+  --sx-pu: #9a8f92;
+
+  --good: #23744a;
+  --good-bg: rgba(35, 116, 74, 0.085);
+  --warn: #965700;
+  --warn-bg: rgba(206, 136, 24, 0.13);
+  --bad: #c1391c;
+  --bad-bg: rgba(193, 57, 28, 0.085);
+  /* Text on a solid warning or danger fill (Write Mode and Production buttons): white holds 5.7:1 and 5.4:1. */
+  --warn-fg: #ffffff;
+  --bad-fg: #ffffff;
+  --warn-fill: var(--warn);
+  --bad-fill: var(--bad);
+  /* A tone as text on its own tint (banners, transaction bars, pills), drawn towards the ink to keep 4.6:1 there
+   * (themes.ts toneInk computes the other themes'). */
+  --good-ink: #23744a;
+  --warn-ink: #905401;
+  --bad-ink: #b9371c;
+  --tag-bg: rgba(48, 26, 32, 0.055);
+
+  --add: #23744a;
+  --add-bg: #e9f4ec;
+  --add-line: #94caa6;
+  --rem: #c1391c;
+  --rem-bg: #fcece6;
+  --rem-line: #eca894;
+  --chg: #965700;
+  --chg-bg: #fbf2e2;
+  --chg-line: #e2bd7f;
+
+  --hist: rgba(138, 42, 59, 0.26);
+  --mark-bg: rgba(255, 196, 0, 0.3);
+  --cat-1: #9a4c5c;
+  --cat-2: #637d44;
+  --cat-3: #a8692f;
+  --cat-4: #357a80;
+  --cat-5: #6b6788;
+  --cat-6: #8f7a38;
+
+  --pg: #3c5d8c;
+  --pg-bg: rgba(60, 93, 140, 0.09);
+  --my: #22756d;
+  --my-bg: rgba(34, 117, 109, 0.09);
+  --seg-bg: #efebe8;
+  --seg-on: #ffffff;
+  color-scheme: light;
+}
+
+:root {
+  --sans: "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  /* Type scale. Every font size in the app is one of these: six for interface text, three for titles. The only
+   * exceptions draw to their own scale (theme previews in Settings, plan diagram labels, dashboard figures that fit
+   * their widget). */
+  --fs-1: 10px; /* tags, badges, kinds */
+  --fs-2: 11px; /* secondary text, section labels */
+  --fs-3: 11.5px; /* dense lists, grid headers */
+  --fs-4: 12px; /* controls, grid cells */
+  --fs-5: 12.5px; /* reading text in panels */
+  --fs-6: 13px; /* body */
+  --fs-7: 14px; /* section and sheet titles */
+  --fs-8: 17px; /* page titles */
+  --fs-9: 22px; /* page headings, large figures */
+  /* Corner radii: four sizes, and full rounding for pills and dots. */
+  --r-1: 3px; /* tags, marks, small chips */
+  --r: 4px; /* buttons, fields, rows */
+  --r-2: 6px; /* menus, popovers, segmented controls */
+  --r-3: 10px; /* cards, sheets, dialogs */
+  --r-pill: 999px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+/* A theme switch repaints at once (data/settings.ts applyAppearance). */
+.theme-switch *,
+.theme-switch *::before,
+.theme-switch *::after {
+  transition: none !important;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 var(--fs-6)/1.45 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: default;
+}
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+::selection {
+  background: var(--mark-bg);
+}
+.mono {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+}
+.dim {
+  color: var(--fg-3);
+}
+.dim2 {
+  color: var(--fg-2);
+}
+.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll);
+  border-radius: var(--r-pill);
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--line-3);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--accent-line);
+  outline-offset: 1px;
+}
+
+/* Controls -------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r);
+  color: var(--fg-2);
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+.btn:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+.btn:active {
+  transform: translateY(0.5px);
+}
+.btn.on {
+  color: var(--fg);
+  background: var(--bg-4);
+}
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 550;
+}
+.btn.primary:hover {
+  background: var(--accent-2);
+}
+.btn.outline {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.btn.icon {
+  width: 24px;
+  padding: 0;
+  justify-content: center;
+}
+.btn[disabled] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 1px;
+  border-radius: var(--r-2);
+  background: var(--seg-bg);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.seg button {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r);
+  color: var(--fg-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.12s, background 0.12s;
+}
+.seg button:hover {
+  color: var(--fg);
+}
+.seg button.on {
+  background: var(--seg-on);
+  color: var(--fg);
+  box-shadow: var(--shadow-seg);
+}
+
+kbd,
+.kbd {
+  font: 500 var(--fs-2)/1 var(--sans);
+  color: var(--fg-3);
+  padding: 2px 4px;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  min-width: 16px;
+  text-align: center;
+  display: inline-block;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-3);
+  transition: box-shadow 0.12s;
+}
+.field:focus-within {
+  box-shadow: inset 0 0 0 1px var(--accent-line), 0 0 0 3px var(--accent-bg);
+}
+.field input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--fg);
+  font-size: var(--fs-4);
+}
+.field input::placeholder {
+  color: var(--fg-4);
+}
+
+.sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 4px 2px;
+}
+
+/* Small caps label used for section heads */
+.label {
+  font: 600 var(--fs-2)/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+/* Popovers ------------------------------------------------------------- */
+.pop {
+  position: fixed;
+  z-index: 50;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: 60vh;
+  overflow: auto;
+  padding: 4px;
+  border-radius: var(--r-2);
+  background: var(--elev);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: var(--shadow-pop);
+  animation: pop-in 0.12s var(--ease);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.985);
+  }
+}
+.pop .item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 8px;
+  border-radius: var(--r);
+  color: var(--fg-2);
+  text-align: left;
+}
+.pop .item:hover,
+.pop .item.hot {
+  background: var(--accent-bg);
+  color: var(--fg);
+}
+.pop .item .grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pop .head {
+  padding: 8px 8px 4px;
+}
+.pop hr {
+  border: 0;
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
+}
+.pop .item[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+/* A searchable list of choices (ui/Options.tsx): dashboard dropdowns, database switchers. */
+.df-search {
+  height: 28px;
+  margin: 2px 4px 4px;
+}
+.df-list {
+  max-height: 300px;
+  overflow: auto;
+}
+/* One highlight: the row under the pointer or the keyboard. The chosen row carries the check. */
+.pop .df-list .item:hover:not(.hot) {
+  background: none;
+  color: var(--fg-2);
+}
+.pop .df-list .item.on {
+  color: var(--fg);
+}
+.df-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.df-msg.bad {
+  color: var(--bad);
+}
+.df-msg.small {
+  padding-top: 4px;
+  font-size: var(--fs-2);
+  border-top: 1px solid var(--line);
+}
+/* Context menus (ui/ContextMenu.tsx): one highlight, from the pointer or the keyboard; icons in one column. */
+.pop.ctx {
+  max-width: min(340px, calc(100vw - 16px));
+}
+.pop.ctx .item:hover:not(.hot) {
+  background: none;
+  color: var(--fg-2);
+}
+.pop.ctx .item > svg,
+.pop.ctx .ctx-ico {
+  flex: none;
+  width: 14px;
+  color: var(--fg-3);
+}
+.pop.ctx .item.hot > svg {
+  color: var(--fg-2);
+}
+.pop.ctx .ctx-hint {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+
+.tip {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  padding: 5px 8px;
+  border-radius: var(--r);
+  background: var(--tip);
+  color: var(--tip-fg);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-4);
+  max-width: 460px;
+  overflow-wrap: anywhere;
+  animation: pop-in 0.1s var(--ease);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  z-index: 70;
+  padding: 7px 12px;
+  border-radius: var(--r-2);
+  background: var(--tip);
+  color: var(--tip-fg);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-4);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  animation: toast 2.2s var(--ease) forwards;
+  white-space: pre;
+}
+@keyframes toast {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  8%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/*
+ * Dark: its own design in warm charcoal, not an inversion of the light page.
+ *   layers      page #161314 is the deepest; chrome, hover and raised steps climb in small even steps with a trace of
+ *               warmth (never brown, never pink), and popovers sit highest. Hairlines are warm light alpha, not dark.
+ *   burgundy    too dark to read on charcoal, so the fill lifts to rosewood #a03e51 (white on it 6.4:1, 2.9:1 against
+ *               the page) and text takes a muted rose, #d9a0aa (8.4:1). Selection is the fill mixed into the page:
+ *               a deep wine row, never a bright wash.
+ *   text        fg 15.1:1, fg-2 9.3:1, fg-3 5.8:1, fg-4 3.2:1 on the page (light: 17.4, 10.6, 6.0, 3.2).
+ *   state/type  good, warn, bad and the value hues sit between 6 and 10:1 on the page at moderate chroma. Bad is a
+ *               vermilion red #ef6e5a: more saturated and warmer than the rose, redder than the staging amber.
+ * Every element carrying data-theme="dark" (the whole app, or a settings preview) resolves these.
+ */
+[data-theme="dark"] {
+  --bg: #161314;
+  --bg-1: #1c1819;
+  --bg-2: #211c1e;
+  --bg-3: #2a2427;
+  --bg-4: #342d30;
+  --elev: rgba(44, 37, 40, 0.96);
+  --tip: #3b3236;
+  --tip-fg: #f3eeef;
+  --line: rgba(240, 216, 222, 0.085);
+  --line-2: rgba(240, 216, 222, 0.135);
+  --line-3: rgba(240, 216, 222, 0.23);
+  --row-line: rgba(240, 216, 222, 0.055);
+  --col-line: rgba(240, 216, 222, 0.04);
+  --hatch: rgba(240, 216, 222, 0.075);
+  --shadow-pop: 0 0 0 1px rgba(240, 216, 222, 0.11), 0 16px 40px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-seg: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(240, 216, 222, 0.13);
+  --shadow-pin: 6px 0 10px -6px rgba(0, 0, 0, 0.6);
+  --scrim: rgba(9, 7, 8, 0.55);
+  --scroll: rgba(240, 216, 222, 0.17);
+
+  --fg: #ede7e8;
+  --fg-2: #c0b6b8;
+  --fg-3: #998e91;
+  --fg-4: #6d6366;
+
+  --accent: #a03e51;
+  --accent-2: #ad4a5d;
+  --accent-fg: #ffffff;
+  --accent-text: #d9a0aa;
+  --accent-mark: #d9a0aa;
+  --accent-bg: rgba(200, 100, 118, 0.13);
+  --accent-line: rgba(200, 100, 118, 0.55);
+  --sel-bg: #321e23;
+  --sel-hover: #3a2228;
+  --sel-ed: #54262f;
+
+  --t-str: #92c29c;
+  --t-num: #e2a272;
+  --t-bool: #74b8c0;
+  --t-null: #887d80;
+  --t-key: #aeb5c1;
+  --t-punct: #6f6568;
+  --sx-kw: #78b9c1;
+  --sx-str: #a5c88f;
+  --sx-num: #e4a374;
+  --sx-cm: #807477;
+  --sx-op: #b3a9ab;
+  --sx-pu: #7a6f72;
+
+  --good: #67b585;
+  --good-bg: rgba(103, 181, 133, 0.14);
+  --warn: #d99a4e;
+  --warn-bg: rgba(217, 154, 78, 0.14);
+  --bad: #ef6e5a;
+  --bad-bg: rgba(239, 110, 90, 0.14);
+  /* White on these bright fills is under 3:1, so their buttons take dark ink (7.5:1 and 6.3:1): still the brightest,
+   * most alarming fill on the screen, and unlike the burgundy primary with its white text. */
+  --warn-fg: #1f140a;
+  --bad-fg: #1f0e0b;
+  --warn-fill: var(--warn);
+  --bad-fill: var(--bad);
+  --good-ink: #7bbd94;
+  --warn-ink: #dba25d;
+  --bad-ink: #ee9285;
+  --tag-bg: rgba(240, 216, 222, 0.075);
+
+  --add: #67b585;
+  --add-bg: #212a24;
+  --add-line: #334d3d;
+  --rem: #ef6e5a;
+  --rem-bg: #34201e;
+  --rem-line: #64342d;
+  --chg: #d99a4e;
+  --chg-bg: #31261c;
+  --chg-line: #5c4429;
+
+  --hist: rgba(200, 100, 118, 0.34);
+  --mark-bg: rgba(255, 190, 60, 0.26);
+  --cat-1: #d4909c;
+  --cat-2: #a3bd7c;
+  --cat-3: #dca06a;
+  --cat-4: #6fb6bc;
+  --cat-5: #a5a2c6;
+  --cat-6: #cdb46e;
+
+  --pg: #8fa9d4;
+  --pg-bg: rgba(143, 169, 212, 0.13);
+  --my: #66bdb1;
+  --my-bg: rgba(102, 189, 177, 0.13);
+  --seg-bg: #110e0f;
+  --seg-on: #342d30;
+  color-scheme: dark;
+}
+
+/* Theme and appearance changes cross-fade (settings.ts, startViewTransition); short, so it reads as a switch. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+  animation-timing-function: ease-out;
+}

@@ -1,0 +1,1300 @@
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 52px var(--side-w, 224px) minmax(0, 1fr);
+  grid-template-rows: 40px minmax(0, 1fr) 26px;
+  grid-template-areas:
+    "title title title"
+    "rail side main"
+    "status status status";
+}
+.app.ws-history,
+.app.ws-drift,
+.app.ws-dashboard,
+.app.ws-activity {
+  grid-template-columns: 52px 0 minmax(0, 1fr);
+}
+
+/* Titlebar ------------------------------------------------------------- */
+.titlebar {
+  container: titlebar / inline-size;
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 10px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+.lights {
+  width: 76px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+  flex: none;
+}
+.lights i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px var(--line-3);
+}
+.nav {
+  display: flex;
+  gap: 1px;
+}
+/* Environment: context, not alarm. Production is red, staging amber, local neutral. */
+.env {
+  display: inline-flex;
+  align-items: center;
+  height: 15px;
+  padding: 0 5px;
+  border-radius: var(--r-1);
+  font: 550 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--fg-3);
+  background: var(--tag-bg);
+}
+.env-production {
+  color: var(--bad-ink);
+  background: var(--bad-bg);
+}
+.env-staging {
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+}
+.engine {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 16px;
+  border-radius: var(--r-1);
+  font: 700 var(--fs-1)/1 var(--mono);
+  letter-spacing: -0.02em;
+}
+.engine.postgres {
+  color: var(--pg);
+  background: var(--pg-bg);
+}
+.engine.mysql {
+  color: var(--my);
+  background: var(--my-bg);
+}
+
+/* The current place, centred like a window title: icon, where (dim), what in it (strong). Opens the places visited. */
+.loc-wrap {
+  flex: 1 1 200px;
+  min-width: 0;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.loc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  min-width: 0;
+  max-width: min(100%, 420px);
+  border-radius: var(--r);
+  color: var(--fg);
+  background: var(--bg-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+  white-space: nowrap;
+}
+.loc:hover,
+.loc.on {
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.loc-ic {
+  flex: none;
+  color: var(--accent-mark);
+}
+.loc-where,
+.loc-what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The container gives way first; what is selected in it keeps its room. */
+.loc-where {
+  flex: 0 4 auto;
+  font: 500 var(--fs-3) var(--mono);
+  color: var(--fg-3);
+}
+.loc-where.only {
+  color: var(--fg);
+}
+.loc-sep {
+  flex: none;
+  color: var(--fg-4);
+}
+.loc-what {
+  flex: 0 1 auto;
+  font-weight: 500;
+}
+.loc-caret {
+  flex: none;
+  color: var(--fg-4);
+}
+.loc-item {
+  gap: 7px;
+}
+.loc-item.ahead {
+  opacity: 0.55;
+}
+/* Short of room: the selected record (or path) stays, the table it belongs to moves to the tooltip. */
+@container (max-width: 260px) {
+  .loc-where:not(.only),
+  .loc-sep {
+    display: none;
+  }
+}
+.goto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 6px 0 9px;
+  border-radius: var(--r-2);
+  color: var(--fg-3);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  flex: 0 1 200px;
+  min-width: 64px;
+}
+.goto span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+.goto kbd {
+  flex: none;
+}
+.goto:hover {
+  color: var(--fg-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+/* Rail ------------------------------------------------------------------ */
+.rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 0;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+}
+.rail-btn {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-2);
+  color: var(--fg-3);
+  position: relative;
+  transition: color 0.12s, background 0.12s;
+}
+.rail-btn:hover {
+  color: var(--fg);
+  background: var(--bg-3);
+}
+.rail-btn.on {
+  color: var(--accent-mark);
+  background: var(--accent-bg);
+}
+.rail-btn.on::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 9px;
+  bottom: 9px;
+  width: 2px;
+  border-radius: 0 var(--r-1) var(--r-1) 0;
+  background: var(--accent);
+}
+
+/* Sidebar --------------------------------------------------------------- */
+.sidebar {
+  grid-area: side;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-1);
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+}
+/* The right edge resizes the sidebar: an invisible grip over the hairline, which takes the accent on hover or while dragged. */
+.side-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 6px;
+  z-index: 5;
+  cursor: col-resize;
+}
+.side-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.12s 0.08s;
+}
+.side-resize:hover::after,
+.side-resize.on::after {
+  opacity: 1;
+}
+.side-search {
+  padding: 10px 10px 6px;
+}
+.side-scroll {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  padding: 2px 6px 10px;
+}
+/* The schema list is virtual (Sidebar.tsx SchemaList): rows sit at fixed offsets, 26px apart, with 6px above each schema
+   after the first; only those near the view are in the DOM. */
+.side-list {
+  position: relative;
+}
+.side-list > .side-head,
+.side-list > .side-item {
+  position: absolute;
+  left: 0;
+}
+/* A catalog still being read: a few quiet bars where its tables will be, the same pitch as the rows. */
+.side-skel {
+  display: grid;
+  gap: 12px;
+  padding: 10px 8px 0 18px;
+}
+.side-skel i {
+  height: 12px;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  animation: skel-fade 1.4s ease-in-out infinite;
+}
+@keyframes skel-fade {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-skel i,
+  .ws-skel i {
+    animation: none;
+  }
+}
+/* A placeholder bar where content is about to be (Browse's columns and rows): at the content's own place and pitch, so
+   nothing moves when it arrives. It fades in only after a beat, so an answer that comes quickly never flashes it. A tint
+   of the ink, not a fill token: it reads the same on every theme's page and on Liquid Glass, a step stronger with
+   Increase Contrast. */
+.sk {
+  display: block;
+  flex: none;
+  height: 10px;
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--fg) 8%, transparent);
+  animation:
+    sk-in 0.24s var(--ease) 0.18s both,
+    skel-fade 1.4s ease-in-out 0.42s infinite;
+}
+html[data-glass-contrast] .sk {
+  background: color-mix(in srgb, var(--fg) 13%, transparent);
+}
+@keyframes sk-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: sk-in 0.01s linear 0.18s both;
+  }
+}
+/* A workspace whose code is still loading (see lazy.tsx): a title and a few blocks where its content will be. */
+.ws-skel {
+  height: 100%;
+  padding: 26px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.ws-skel i {
+  border-radius: var(--r-2);
+  background: var(--bg-3);
+  animation: skel-fade 1.4s ease-in-out infinite;
+}
+.ws-skel-bar {
+  width: 220px;
+  height: 22px;
+}
+.ws-skel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  max-width: 1240px;
+}
+.ws-skel-grid i {
+  height: 150px;
+  background: var(--bg-2);
+}
+.cat-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.cat-state.bad {
+  color: var(--bad);
+}
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 26px;
+  padding: 0 6px;
+  color: var(--fg-3);
+}
+.side-head .mono {
+  margin-left: auto;
+  font-size: var(--fs-2);
+}
+.side-head.static {
+  padding: 0 12px;
+}
+.side-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px 0 18px;
+  border-radius: var(--r);
+  color: var(--fg-2);
+  position: relative;
+  text-align: left;
+}
+.side-item:hover {
+  background: var(--bg-3);
+  color: var(--fg);
+}
+.side-item .ico {
+  color: var(--fg-4);
+  flex: none;
+}
+.side-item .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.side-item .nm.view {
+  font-style: italic;
+}
+.side-item .ct {
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+.side-item.on {
+  background: var(--accent-bg);
+  color: var(--fg);
+}
+.side-item.on .ico {
+  color: var(--accent-mark);
+}
+.side-item.on .ct {
+  color: var(--fg-3);
+}
+.side-recent {
+  border-top: 1px solid var(--line);
+  padding: 6px 6px 8px;
+}
+.side-item.rec {
+  padding-left: 12px;
+  height: 24px;
+}
+.side-item.rec .ct {
+  font-family: var(--mono);
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Pinned tables: the same rows, no indent for a schema; one being dragged is lifted, the others make room. */
+.side-item.pin {
+  padding-left: 12px;
+}
+.side-pins {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.side-pins .side-head.static {
+  padding: 0 6px;
+  gap: 6px;
+}
+.side-pins.dragging .side-item {
+  transition: none;
+}
+.side-item.pin.moving {
+  background: var(--bg-3);
+  color: var(--fg);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.side-item.pin.gone {
+  color: var(--fg-4);
+  cursor: default;
+}
+.side-item.pin.gone:hover {
+  background: none;
+}
+
+/* Page strip: workspace tabs of the active connection, above the workspace ----- */
+.pages {
+  flex: none;
+  height: 30px;
+  display: flex;
+  align-items: stretch;
+  padding-left: 4px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+}
+.pages-list {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pages-list::-webkit-scrollbar {
+  display: none;
+}
+/* More pages than fit: the side that has more fades out, so a page cut at the edge reads as "more this way". */
+.pages-list.fade-r {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28px);
+  mask-image: linear-gradient(to left, transparent 0, #000 28px);
+}
+.pages-list.fade-l {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px);
+}
+.pages-list.fade-l.fade-r {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+}
+/* Every page, in a menu, with how many are out of view: shown only while some are. */
+.pages-more {
+  flex: none;
+  align-self: center;
+  height: 22px;
+  min-width: 22px;
+  padding: 0 5px;
+  margin-left: 2px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: var(--r);
+  color: var(--fg-3);
+  font-size: var(--fs-2);
+}
+.pages-more:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+.pg {
+  position: relative;
+  flex: none;
+  max-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  color: var(--fg-3);
+  font-size: var(--fs-4);
+  user-select: none;
+  -webkit-user-select: none;
+  transition: color 0.12s;
+}
+.pg:hover,
+.pg.on {
+  color: var(--fg);
+}
+.pg:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  border-radius: var(--r);
+}
+.pg.on::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: var(--r-1);
+  background: var(--accent);
+}
+.pg + .pg::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 1px;
+  background: var(--line);
+}
+.pg-ic {
+  flex: none;
+  opacity: 0.75;
+}
+.pg.on .pg-ic {
+  color: var(--accent-text);
+  opacity: 1;
+}
+.pg-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pg-pre {
+  color: var(--fg-4);
+}
+.pg-flt {
+  flex: none;
+  color: var(--accent-text);
+}
+/* A query page holding uncommitted changes: a small warning dot after its name. */
+.pg-tx,
+.tab-tx {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--warn) 22%, transparent);
+}
+.pg-x {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-1);
+  color: var(--fg-3);
+  opacity: 0;
+}
+.pg:hover .pg-x,
+.pg.on .pg-x,
+.pg:focus-visible .pg-x {
+  opacity: 0.7;
+}
+.pg-x:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+  opacity: 1;
+}
+.pages-add {
+  flex: none;
+  align-self: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+  color: var(--fg-3);
+}
+.pages-add:hover:not(:disabled) {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+
+/* Main + status --------------------------------------------------------- */
+.main-col {
+  grid-area: main;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.main {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  animation: ws-in 0.18s var(--ease);
+}
+@keyframes ws-in {
+  from {
+    opacity: 0.4;
+  }
+}
+/* Status bar: connection | what the page shows | keys that work now. Groups are divided by a hairline; inside a group
+   items sit 10px apart. What matters least leaves first as the window narrows. */
+.status {
+  grid-area: status;
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-1);
+  color: var(--fg-2);
+  font-size: var(--fs-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.status .engine {
+  transform: scale(0.85);
+}
+.st-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 10px;
+}
+.st-group[hidden],
+.st-ctx:empty {
+  display: none;
+}
+.st-group + .st-group:not(.st-keys)::before {
+  content: "";
+  flex: none;
+  width: 1px;
+  height: 12px;
+  margin: 0 2px 0 -10px;
+  background: var(--line-2);
+}
+.st-conn-group {
+  flex: 0 1 auto;
+}
+.st-conn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.st-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+  font-weight: 500;
+}
+.st-db,
+.st-ver {
+  flex: none;
+  color: var(--fg-3);
+}
+.st-db::before,
+.st-ver::before {
+  content: "·";
+  margin-right: 6px;
+  color: var(--fg-4);
+}
+.st-lost {
+  flex: none;
+}
+/* What the page in front shows: rows loaded, counts, timing. */
+.st-ctx {
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--fg-3);
+}
+.st-item {
+  flex: none;
+}
+.st-item b {
+  color: var(--fg-2);
+  font-weight: 500;
+}
+.st-ctx .link {
+  color: var(--accent-text);
+}
+.st-ctx .link:hover {
+  text-decoration: underline;
+}
+.st-keys {
+  flex: 0 1 auto;
+  margin-left: auto;
+  overflow: hidden;
+  gap: 12px;
+}
+.st-slot,
+.st-default {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.st-slot:empty {
+  display: none;
+}
+/* A grid with a selection offers its own keys; the workspace's give way. */
+.st-keys:has(.st-slot:not(:empty)) .st-default {
+  display: none;
+}
+@container (max-width: 1520px) {
+  .st-hint.minor {
+    display: none;
+  }
+}
+@container (max-width: 1180px) {
+  .st-ver {
+    display: none;
+  }
+}
+@container (max-width: 980px) {
+  .st-keys .st-hint:nth-child(n + 3) {
+    display: none;
+  }
+}
+.st-ro {
+  flex: none;
+  font: 600 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  padding: 3px 5px;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.st-ro.write {
+  color: var(--warn-ink);
+  box-shadow: inset 0 0 0 1px var(--warn);
+}
+.st-hint {
+  flex: none;
+  color: var(--fg-3);
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.st-hint kbd {
+  font-size: var(--fs-2);
+  padding: 1px 4px;
+}
+/* A key that does something else here (an edit that is not possible): what it does instead, quieter. */
+.st-hint.off {
+  color: var(--fg-4);
+}
+
+/* Palette + help -------------------------------------------------------- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--scrim);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 110px;
+  animation: fade 0.12s ease;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.palette {
+  width: 620px;
+  border-radius: var(--r-3);
+  background: var(--elev);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  animation: pop-in 0.14s var(--ease);
+}
+.palette input {
+  width: 100%;
+  height: 48px;
+  padding: 0 18px;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: var(--fs-7);
+  border-bottom: 1px solid var(--line);
+}
+.palette input::placeholder {
+  color: var(--fg-4);
+}
+.pal-list {
+  max-height: 420px;
+  overflow: auto;
+  padding: 6px;
+}
+.pal-group {
+  padding: 10px 10px 4px;
+}
+.pal-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  color: var(--fg-2);
+  text-align: left;
+}
+.pal-item.hot {
+  background: var(--accent-bg);
+  color: var(--fg);
+}
+.pal-item.hot .pi-ico {
+  color: var(--accent-mark);
+}
+.pi-ico {
+  color: var(--fg-3);
+  display: grid;
+}
+.pi-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pi-hint {
+  font: var(--fs-3) var(--mono);
+  color: var(--fg-3);
+}
+.pal-empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--fg-3);
+}
+.help {
+  width: 820px;
+  padding: 22px 26px 26px;
+  border-radius: var(--r-3);
+  background: var(--elev);
+  box-shadow: var(--shadow-pop);
+  animation: pop-in 0.14s var(--ease);
+}
+.help-title {
+  font-size: var(--fs-7);
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.help-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 40px;
+}
+.help-cols .label {
+  margin-bottom: 8px;
+}
+.help-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 26px;
+  color: var(--fg-2);
+  border-bottom: 1px solid var(--line);
+}
+.help-row kbd {
+  font-family: var(--mono);
+}
+.rail-sep {
+  width: 20px;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line-2);
+}
+.app.ws-welcome {
+  grid-template-columns: 52px 0 minmax(0, 1fr);
+}
+.side-empty {
+  padding: 10px 12px;
+  font-size: var(--fs-4);
+}
+
+/* Tabs: one per connection, in the titlebar ------------------------------------ */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin-left: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+/* More tabs than fit: the side that has more fades out, as the page strip does. */
+.tabs.fade-r {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 24px);
+  mask-image: linear-gradient(to left, transparent 0, #000 24px);
+}
+.tabs.fade-l {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px);
+}
+.tabs.fade-l.fade-r {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+.tab {
+  --tab-bg: var(--bg-1);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  /* As wide as its name, database and badge need, up to a cap; crowded tabs give way together, the database first. */
+  flex: 0 1 auto;
+  max-width: 340px;
+  min-width: 0;
+  overflow: hidden;
+  height: 28px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--r-2);
+  color: var(--fg-3);
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+/* A tab behind the one in front gives way by its name, down to a few letters with an ellipsis, never further: the
+   environment badge, the one thing that says Production, is never cut. Past that the strip scrolls (the tab in front is
+   kept in view). */
+.tab:not(.on) {
+  min-width: min-content;
+}
+.tab:not(.on) .tab-name {
+  flex-shrink: 1;
+  min-width: 7ch;
+}
+.tab:hover {
+  --tab-bg: var(--bg-3);
+  background: var(--tab-bg);
+  color: var(--fg-2);
+}
+/* A tab narrower than its content fades out at the right, where its close button waits, instead of cutting a letter. */
+.tab:not(.on):not(:hover) {
+  -webkit-mask-image: linear-gradient(to left, transparent 0, #000 16px);
+  mask-image: linear-gradient(to left, transparent 0, #000 16px);
+}
+/* In a window too narrow for every tab's database, the tabs behind keep their names and environments; their database
+   is in the tooltip. The tab in front always shows its own (it is the database switcher). */
+@container titlebar (max-width: 1500px) {
+  .tab:not(.on) .tab-db {
+    display: none;
+  }
+}
+/* The tab in front never gives way: name, database switcher, environment and status always read in full. */
+.tab.on {
+  flex-shrink: 0;
+  max-width: 440px;
+  --tab-bg: var(--bg);
+  background: var(--tab-bg);
+  color: var(--fg);
+  box-shadow: var(--shadow-seg);
+}
+.tab-mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.tab-dot {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-4);
+  box-shadow: 0 0 0 1.5px var(--tab-bg);
+}
+.tab-dot.open {
+  background: var(--good);
+}
+.tab-dot.connecting {
+  background: var(--accent);
+  animation: tab-pulse 1.1s ease-in-out infinite;
+}
+.tab-dot.lost,
+.tab-dot.error {
+  background: var(--bad);
+}
+@keyframes tab-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+/* Priority when tabs are crowded: the tab in front keeps everything; in the others the database gives way first, then
+   what does not fit fades out under the (hidden) close button. The tooltip always has name and database in full. */
+.tab-name {
+  min-width: 0;
+  max-width: 30ch;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+/* The active tab's database is its database switcher: it keeps room for a readable name. */
+.tab.on .tab-db {
+  min-width: 8ch;
+  flex-shrink: 1;
+}
+.tab-db {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  max-width: 18ch;
+  flex-shrink: 60;
+  overflow: hidden;
+  color: var(--fg-3);
+}
+.tab-db::before {
+  content: "/";
+  margin-right: 1px;
+  color: var(--fg-4);
+}
+button.tab-db:hover {
+  color: var(--fg);
+}
+.tab-db-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab .env {
+  flex: none;
+}
+.tab-x {
+  margin-left: auto;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r);
+  color: var(--fg-4);
+  opacity: 0;
+  transition: opacity 0.12s, background 0.12s;
+}
+.tab:hover .tab-x,
+.tab.on .tab-x,
+.tab:focus-visible .tab-x {
+  opacity: 1;
+}
+.tab-x:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+.tab-add {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  margin-left: 2px;
+  border-radius: var(--r);
+  color: var(--fg-3);
+}
+.tab-add:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+.rail-btn[disabled] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Connection lost / reconnecting banner, above the workspace ------------------- */
+/* Banners and the transaction bars (sql.css) are solid in every theme: the base is the workspace's band (--cover-1,
+   solid under Liquid Glass) or, opaque, the panel colour, and a tone's tint is laid over it, so the desktop never shows
+   through behind their text. Toned text takes the tone's ink (--*-ink), which keeps 4.5:1 on its tint. */
+:is(.banner, .wm-bar) {
+  --base: var(--cover-1, var(--bg-1));
+  /* Secondary text and outline buttons on a tint: a theme's second ink falls under 4.5:1 there in some themes. */
+  --fg-2: var(--fg);
+}
+.banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  background: var(--base);
+  border-bottom: 1px solid var(--line);
+}
+.banner.bad {
+  color: var(--bad-ink);
+  background: linear-gradient(var(--bad-bg), var(--bad-bg)), var(--base);
+}
+/* Open, but the database is not answering while its server is reachable: a warning, not a loss. */
+.banner.warn {
+  color: var(--warn-ink);
+  background: linear-gradient(var(--warn-bg), var(--warn-bg)), var(--base);
+}
+/* An environment on a bar: Production a solid fill, the strongest mark there; the others an outline, not a second tint
+   over the bar's. */
+:is(.banner, .wm-bar) .env {
+  color: var(--fg-2);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+:is(.banner, .wm-bar) .env-staging {
+  color: var(--warn-ink);
+}
+:is(.banner, .wm-bar) .env-production {
+  color: var(--bad-fg);
+  background: var(--bad-fill);
+  box-shadow: none;
+}
+.banner-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.banner .btn {
+  flex: none;
+}
+/* Browse with nothing loaded says the connection is lost in its own place, with Reconnect: the banner would repeat it. */
+.main-col:has(.browse-off.lost) > .banner.bad {
+  display: none;
+}
+.st-lost {
+  color: var(--bad);
+  font-weight: 550;
+}
+
+/* Sidebar header: the database of this connection tab (right-click, or the button: a SQL editor in it) ----- */
+.side-db {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  flex: none;
+  padding: 0 6px 0 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--fg-2);
+}
+.side-db .ico {
+  flex: none;
+  color: var(--fg-4);
+}
+.side-db .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.side-db .btn.icon {
+  flex: none;
+}
+
+/* SQL toolbar: the database this query runs in. Its own choice; the connection tab stays where it is. */
+.sql-db {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r);
+  color: var(--fg-2);
+  font-size: var(--fs-4);
+}
+.sql-db:hover:not(:disabled),
+.sql-db[aria-expanded="true"] {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+.sql-db:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+.sql-db.other {
+  color: var(--accent-text);
+}
+
+/* The app failed to render (shell/Crash.tsx): the whole window, solid in every look, with a strip to drag it by. */
+.crash {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px 24px;
+  background: var(--surface, var(--bg));
+  color: var(--fg);
+}
+.crash-drag {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40px;
+}
+.crash-in {
+  width: min(480px, 100%);
+}
+.crash-title {
+  margin: 0 0 6px;
+  font: 600 var(--fs-8)/1.3 var(--sans);
+}
+.crash-note,
+.crash-warn {
+  margin: 0 0 14px;
+  font-size: var(--fs-5);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+.crash-warn {
+  margin: 12px 0 0;
+  color: var(--warn);
+}
+.crash-err {
+  display: block;
+  margin-bottom: 18px;
+  padding: 8px 10px;
+  border-radius: var(--r-2);
+  background: var(--bg-2);
+  font: var(--fs-3)/1.5 var(--mono);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+.crash-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -1,0 +1,19 @@
+# Rust crates
+
+The macOS app is built from the Rust crates below. Each licence text is reproduced once, followed by the crates it
+covers and where their source is published (MPL-2.0 crates: the source of the covered files is available there).
+
+{{#each overview}}
+- {{{name}}}: {{count}} crates
+{{/each}}
+
+{{#each licenses}}
+## {{{name}}}
+
+Used by: {{#each used_by}}{{crate.name}} {{crate.version}} ({{#if crate.repository}}{{crate.repository}}{{else}}https://crates.io/crates/{{crate.name}}{{/if}}){{#unless @last}}, {{/unless}}{{/each}}
+
+```
+{{{text}}}
+```
+
+{{/each}}

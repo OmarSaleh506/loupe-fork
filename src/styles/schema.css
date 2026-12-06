@@ -1,0 +1,408 @@
+/* Schema workspace: one table, the tables it touches, and the keys between them. */
+.sm {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.sm-none {
+  margin: auto;
+  color: var(--fg-3);
+}
+.sm-sec {
+  padding: 0 2px 2px;
+}
+
+/* Header ----------------------------------------------------------------- */
+.sm-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 44px;
+  padding: 0 20px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.sm-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.sm-title h1 {
+  margin: 0;
+  font-size: var(--fs-7);
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.sm-kind {
+  font: 600 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  border-radius: var(--r-1);
+  padding: 2px 4px;
+  align-self: center;
+}
+.sm-comment {
+  color: var(--fg-3);
+  font-size: var(--fs-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-stat {
+  font-size: var(--fs-3);
+  white-space: nowrap;
+}
+
+/* Map -------------------------------------------------------------------- */
+.sm-map {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.sm-stage {
+  position: absolute;
+  inset: 0;
+  padding: 22px 32px;
+  animation: sm-in 0.18s var(--ease);
+}
+/* Opacity only: transforms would skew the connector measurements taken on mount. */
+@keyframes sm-in {
+  from {
+    opacity: 0;
+  }
+}
+.sm-grid {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 250px) minmax(260px, 310px) minmax(0, 250px);
+  grid-template-rows: minmax(0, 1fr);
+  justify-content: space-between;
+}
+.sm-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 2px 6px;
+  margin: 0 -6px;
+}
+/* Centre the content when short, stay scrollable from the top when long. */
+.sm-col > :first-child {
+  margin-top: auto;
+}
+.sm-col > :last-child {
+  margin-bottom: auto;
+}
+.sm-l > .sm-sec,
+.sm-r > .sm-sec {
+  margin-bottom: -2px;
+}
+
+/* Boxes: hairlines, no fills competing with the data -------------------------- */
+.sm-box,
+.sm-nb {
+  flex: none;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  background: var(--bg-1);
+  overflow: hidden;
+  transition: border-color 0.12s;
+}
+.sm-box {
+  border-color: var(--line-3);
+}
+.sm-box-h,
+.sm-nb-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: var(--fs-4);
+  color: var(--fg);
+}
+.sm-box-h {
+  height: 30px;
+  font-weight: 600;
+  justify-content: space-between;
+}
+
+.sm-cr {
+  display: grid;
+  grid-template-columns: 14px minmax(0, auto) minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  font-size: var(--fs-4);
+  transition: background 0.1s;
+}
+.sm-cr + .sm-cr {
+  border-top: 1px solid var(--line);
+}
+.sm-cr-n {
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-null {
+  font-style: normal;
+  color: var(--fg-4);
+  margin-left: 2px;
+}
+.sm-cr-t {
+  font-size: var(--fs-2);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-cr-m {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.sm-cr-m b {
+  font: 600 var(--fs-1)/1 var(--mono);
+  color: var(--fg-3);
+}
+.sm-cr-m b.pk {
+  color: var(--accent-mark);
+}
+.sm-cr.hot {
+  background: var(--accent-bg);
+}
+
+/* Neighbours */
+.sm-nb {
+  cursor: pointer;
+}
+.sm-nb.self {
+  cursor: default;
+}
+.sm-nb-h {
+  cursor: inherit;
+  font-weight: 500;
+}
+.sm-nb-n {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-nb-c {
+  font-size: var(--fs-2);
+}
+.sm-self {
+  font: 600 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.sm-nb:hover,
+.sm-nb.hot {
+  border-color: var(--accent-line);
+}
+.sm-nb.self:hover {
+  border-color: var(--line-2);
+}
+.sm-nb.self.hot {
+  border-color: var(--accent-line);
+}
+.sm-nr {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 10px;
+  font-size: var(--fs-4);
+  transition: background 0.1s;
+}
+.sm-nr + .sm-nr {
+  border-top: 1px solid var(--line);
+}
+.sm-nr-n {
+  color: var(--fg);
+  white-space: nowrap;
+}
+.sm-nr-v {
+  margin-left: auto;
+  font-size: var(--fs-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-nr.hot {
+  background: var(--accent-bg);
+}
+
+/* Empty sides: a quiet sentence, no connectors */
+.sm-empty {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 12px;
+  border: 1px dashed var(--line-2);
+  border-radius: var(--r-2);
+  color: var(--fg-4);
+  font-size: var(--fs-4);
+  line-height: 1.4;
+}
+.sm-empty svg {
+  margin-bottom: 2px;
+}
+.sm-empty b {
+  font-weight: 500;
+  color: var(--fg-3);
+}
+
+/* Connectors ---------------------------------------------------------------- */
+.sm-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.sm-edge {
+  color: var(--fg-3);
+  transition: opacity 0.12s;
+}
+.sm-line,
+.sm-glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  transition: stroke 0.12s;
+}
+.sm-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+}
+.sm-edge.off .sm-line {
+  stroke-dasharray: 3 3;
+}
+.sm-edge.dim {
+  opacity: 0.25;
+}
+.sm-edge.hot {
+  color: var(--accent-mark);
+}
+.sm-edge.hot .sm-line,
+.sm-edge.hot .sm-glyph {
+  stroke-width: 1.6;
+}
+.sm-lab {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 7px;
+  background: var(--bg-3);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r);
+  font-size: var(--fs-2);
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 2;
+}
+.sm-lab b {
+  font-weight: 500;
+  color: var(--fg);
+}
+
+/* Details strip -------------------------------------------------------------- */
+.sm-det {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 188px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.sm-det-col {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 12px 20px 12px 24px;
+}
+.sm-det-col + .sm-det-col {
+  border-left: 1px solid var(--line);
+}
+.sm-det-col .sm-sec {
+  margin-bottom: 6px;
+}
+.sm-dr {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 22px;
+  padding: 3px 0;
+  font-size: var(--fs-3);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.sm-dr + .sm-dr {
+  border-top: 1px solid var(--line);
+}
+.sm-dr-n {
+  flex: none;
+  color: var(--fg);
+}
+.sm-dr-d,
+.sm-dr-w {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sm-dr-w {
+  flex: 1;
+}
+.sm-dr-d {
+  flex: 0 1 auto;
+}
+.sm-dr-f {
+  margin-left: auto;
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+.sm-dr-f b {
+  font-weight: 600;
+  color: var(--accent-mark);
+}
+.sm-ct {
+  flex: none;
+  width: 78px;
+  font-size: var(--fs-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-stage {
+    animation: none;
+  }
+}

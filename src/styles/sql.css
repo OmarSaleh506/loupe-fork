@@ -1,0 +1,1266 @@
+/* SQL workspace: editor above, results below, one hairline between ---------- */
+.sql {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+/* Header strip: engine, database, Run. The query's name is its page tab. */
+.sql-bar {
+  flex: none;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 4px;
+  background: var(--bg-1);
+}
+.sql-fill {
+  flex: 1;
+}
+.sql-engine {
+  font-size: var(--fs-4);
+  font-weight: 500;
+}
+.sql-bar .btn {
+  padding: 0 6px 0 9px;
+}
+.sql-bar .btn kbd {
+  margin-left: 3px;
+  opacity: 0.75;
+  box-shadow: inset 0 0 0 1px currentColor;
+  font-size: var(--fs-2);
+}
+.sql-bar .btn.primary kbd {
+  color: inherit;
+}
+
+/* Body ---------------------------------------------------------------------- */
+.sql-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Editor: CodeMirror fills the section; its theme (src/sql/editor.tsx) carries every colour through the tokens */
+.sql-ed {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--bg-1);
+}
+/* A .sql file held over the editor: a quiet frame and one line saying where it will open. */
+.sql-drop {
+  position: absolute;
+  inset: 6px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 18px;
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--r-2);
+  background: var(--accent-bg);
+  pointer-events: none;
+}
+.sql-drop span {
+  padding: 5px 10px;
+  border-radius: var(--r);
+  background: var(--elev);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-4);
+  color: var(--accent-text);
+}
+.sql-drop.bad {
+  border-color: var(--rem-line);
+  background: color-mix(in srgb, var(--rem) 7%, transparent);
+}
+.sql-drop.bad span {
+  color: var(--rem);
+}
+.sql-cm {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.sql-cm > .cm-editor {
+  flex: 1;
+  min-height: 0;
+}
+/* The query page's editor takes the size its section gives it, never its text's: a keystroke then lays out the editor
+   alone, not the page around it (about half the cost of a keystroke in a long script). */
+.sql-ed .sql-cm > .cm-editor {
+  contain: size layout;
+}
+.sql-cm .cm-scroller {
+  overscroll-behavior: contain;
+}
+/* The app turns text selection off; the editor turns it back on. */
+.sql-cm,
+.sql-cm .cm-content {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.sql-cm .cm-gutters {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+/* Completion kind chips */
+.sql-kind {
+  flex: none;
+  min-width: 28px;
+  height: 16px;
+  padding: 0 4px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: var(--r-1);
+  font: 600 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--fg-3);
+  background: var(--tag-bg);
+}
+.sql-kind.k-table,
+.sql-kind.k-view,
+.sql-kind.k-cte,
+.sql-kind.k-schema,
+.sql-kind.k-alias {
+  color: var(--accent-text);
+  background: var(--accent-bg);
+}
+.sql-kind.k-join {
+  color: var(--accent-fg);
+  background: var(--accent);
+}
+.sql-kind.k-column {
+  color: var(--fg-2);
+}
+.sql-kind.k-value {
+  color: var(--t-str);
+}
+.sql-kind.k-keyword,
+.sql-kind.k-function,
+.sql-kind.k-type,
+.sql-kind.k-operator {
+  color: var(--t-bool);
+}
+
+/* Filter bar (Browse): one line of SQL */
+.fb {
+  position: relative;
+  flex: 1 1 320px;
+  min-width: 220px;
+  max-width: 760px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 8px;
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg-3);
+  transition: box-shadow 0.12s, background 0.12s;
+}
+.fb.focus {
+  box-shadow: inset 0 0 0 1px var(--accent-line), 0 0 0 3px var(--accent-bg);
+}
+.fb.on {
+  background: var(--accent-bg);
+  box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent-line);
+}
+.fb.on.focus {
+  box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent-line), 0 0 0 3px var(--accent-bg);
+}
+.fb.bad {
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+.fb-ico {
+  flex: none;
+}
+.fb.on .fb-ico,
+.fb.on .fb-kw {
+  color: var(--accent-text);
+}
+.fb-kw {
+  flex: none;
+  font: 500 var(--fs-3)/1 var(--mono);
+  color: var(--fg-4);
+}
+.fb-ed {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+}
+.sql-cm.fb-ed .cm-editor,
+.sql-cm.fb-ed .cm-scroller {
+  height: 24px;
+  line-height: 24px;
+  overflow: hidden;
+}
+.sql-cm.fb-ed .cm-editor .cm-content {
+  padding: 0;
+}
+.sql-cm.fb-ed .cm-editor .cm-line {
+  padding: 0 4px 0 0;
+}
+/* A filter's text while the editor's code loads, in the editor's font and line box (see sql/SqlEditor.tsx). */
+.sql-cm-wait {
+  height: 24px;
+  overflow: hidden;
+  padding: 0 4px 0 0;
+  font-family: var(--mono);
+  font-size: var(--ed-size, 12.5px);
+  line-height: 24px;
+  white-space: pre;
+  color: var(--fg);
+}
+.sql-cm-wait .ph {
+  color: var(--fg-4);
+}
+.fb-hint {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.fb-slash {
+  flex: none;
+  margin-right: 2px;
+}
+.fb-x {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-1);
+  color: var(--fg-3);
+}
+.fb-x:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+.fb-err {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  padding: 6px 10px;
+  border-radius: var(--r);
+  background: var(--rem-bg);
+  box-shadow: inset 0 0 0 1px var(--rem-line);
+  color: var(--rem);
+  font-size: var(--fs-4);
+  line-height: 1.4;
+}
+
+.spin {
+  animation: sql-spin 0.8s linear infinite;
+}
+@keyframes sql-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sql-more .link {
+  color: var(--accent-text);
+}
+.sql-more .link:hover {
+  text-decoration: underline;
+}
+
+/* Token colours. A theme names its own syntax colours (--sx-*); the Default theme sets them in base.css. */
+.t-kw {
+  color: var(--sx-kw, var(--t-bool));
+}
+.t-tb {
+  color: var(--accent-text);
+}
+.t-st {
+  color: var(--sx-str, var(--t-str));
+}
+.t-nu {
+  color: var(--sx-num, var(--t-num));
+}
+.t-cm {
+  color: var(--sx-cm, var(--fg-3));
+}
+.t-op {
+  color: var(--sx-op, var(--fg-2));
+}
+.t-pu {
+  color: var(--sx-pu, var(--t-punct));
+}
+
+/* Divider: a hairline with a generous hit area */
+.sql-div {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  height: 9px;
+  margin: -4px 0;
+  cursor: row-resize;
+  outline: 0;
+}
+.sql-div::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 4px;
+  height: 1px;
+  background: var(--line);
+  transition: background 0.12s, height 0.12s, top 0.12s;
+}
+.sql-div:hover::after,
+.sql-div:active::after,
+.sql-div:focus-visible::after {
+  top: 3.5px;
+  height: 2px;
+  background: var(--accent-line);
+}
+
+/* Results ---------------------------------------------------------------------- */
+.sql-res {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.sql-rh {
+  flex: none;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 16px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+  box-shadow: inset 0 -1px 0 var(--line);
+  background: var(--bg-1);
+}
+/* Like a macOS table: the selection takes the accent only while the results have focus, grey otherwise. */
+.sql-res:not(.focus) .gr.on .gc {
+  background-color: var(--bg-3);
+}
+.sql-res:not(.focus) .gr.on .gc.gutter {
+  color: var(--fg-2);
+  box-shadow: inset 2px 0 0 var(--fg-4);
+}
+.sql-res:not(.focus) .gr.on .gc-go {
+  box-shadow: 0 0 0 1px var(--line-2), -8px 0 8px var(--bg-3);
+}
+.sql-focus-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.sql-focus-hint kbd {
+  font-size: var(--fs-2);
+}
+.sql-rh .mono {
+  font-size: var(--fs-4);
+}
+.sql-stat {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sql-rh .btn {
+  height: 22px;
+  font-size: var(--fs-4);
+}
+.sql-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+/* The grid and, when a column is explored, the explorer beside it. */
+.sql-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.sql-split > .sql-grid {
+  min-width: 0;
+}
+
+/* Empty / note */
+.sql-empty {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+}
+.sql-empty > div {
+  width: min(380px, 100%);
+}
+.sql-empty h3 {
+  margin: 10px 0 6px;
+  font: 600 var(--fs-7)/1.3 var(--sans);
+  color: var(--fg);
+}
+.sql-empty p {
+  margin: 0 0 16px;
+  font-size: var(--fs-5);
+  line-height: 1.55;
+  color: var(--fg-3);
+}
+.sql-empty .bad {
+  color: var(--rem);
+}
+.sql-keys {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.sql-keys span {
+  margin-left: 6px;
+}
+
+/* Database error, laid out the way psql prints it */
+.sql-err {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 18px;
+}
+.sql-trace {
+  width: max-content;
+  min-width: min(560px, 100%);
+  padding: 10px 14px;
+  border-radius: var(--r-2);
+  background: var(--rem-bg);
+  font: 400 var(--fs-5)/20px var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre;
+  color: var(--fg-2);
+  user-select: text;
+}
+.sql-trace .head,
+.sql-trace .caret {
+  color: var(--rem);
+}
+.sql-err p {
+  margin: 12px 0 0;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+
+/* A running query keeps the previous result on screen, dimmed after a beat, so a quick run never flickers it */
+.sql-res .sql-grid,
+.sql-res .sql-empty,
+.sql-res .sql-err {
+  transition: opacity 0.15s;
+}
+.sql-res.busy .sql-grid,
+.sql-res.busy .sql-empty,
+.sql-res.busy .sql-err {
+  opacity: 0.45;
+  transition: opacity 0.2s 0.15s;
+}
+/* The first run's "Running for …" appears after the same beat: a quick query goes straight to its result. */
+.sql-res.busy .sql-empty.sql-wait {
+  animation: sk-in 0.24s var(--ease) 0.18s both;
+}
+.sql-more {
+  color: var(--warn);
+}
+
+/* Several statements --------------------------------------------------------------------------------------------- */
+
+/* Run: split button. The left half is ⌘↵; the caret opens every way to run. */
+.run-split {
+  display: inline-flex;
+}
+.run-split > .btn.primary:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.sql-bar .btn.run-more {
+  padding: 0 6px;
+  margin-left: 1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+.pop .rm-item {
+  height: auto;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  align-items: center;
+}
+.rm-item .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.rm-t {
+  color: var(--fg);
+}
+.rm-n {
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rm-n.bad {
+  color: var(--warn);
+}
+.rm-item kbd {
+  flex: none;
+  font-size: var(--fs-2);
+}
+.rm-foot {
+  padding: 6px 8px 4px;
+  font-size: var(--fs-2);
+  line-height: 1.4;
+  color: var(--fg-4);
+}
+/* The two ways to run, each under its own heading in the Run menu. */
+.rm-head {
+  padding: 6px 8px 2px;
+  font-size: var(--fs-2);
+  font-weight: 550;
+  color: var(--fg-3);
+}
+
+/* Statement gutter: a number on each statement's first line, a hairline down its other lines. The statement at the caret
+   reads stronger; a checked one carries the accent. Only shown when the editor holds more than one statement. */
+.sql-cm .cm-stmt-gutter .cm-gutterElement {
+  padding: 0;
+}
+.cm-stmt {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  width: 22px;
+  height: 100%;
+  font: 500 var(--fs-1)/20px var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--fg-4);
+  cursor: pointer;
+}
+.cm-stmt::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: var(--r-1);
+  background: transparent;
+}
+.cm-stmt.head::after {
+  content: "";
+  position: absolute;
+  inset: 3px 3px 3px 5px;
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px transparent;
+  transition: box-shadow 0.12s;
+}
+.cm-stmt.head:hover::after {
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.cm-stmt.cur {
+  color: var(--fg-2);
+}
+.cm-stmt.cur::before {
+  background: var(--line-3);
+}
+.cm-stmt.on {
+  color: var(--accent-fg);
+}
+.cm-stmt.on.head::after {
+  background: var(--accent);
+  box-shadow: none;
+  z-index: -1;
+}
+.cm-stmt.on::before {
+  background: var(--accent);
+}
+.cm-stmt.bad {
+  color: var(--warn);
+  cursor: help;
+}
+.cm-stmt.bad::before {
+  background: var(--warn);
+  opacity: 0.6;
+}
+/* What a Run would send (hovering the Run menu), and the statement running in a batch. */
+.sql-cm .cm-line.cm-run-preview {
+  background: var(--accent-bg);
+}
+.sql-cm .cm-line.cm-run-running {
+  background: var(--accent-bg);
+  animation: run-pulse 1.4s ease-in-out infinite;
+}
+@keyframes run-pulse {
+  50% {
+    background: transparent;
+  }
+}
+
+/* Batch results: summary, a single scrolling row of chips, the statement shown ---------------------------------------- */
+.bx {
+  flex: none;
+  background: var(--bg-1);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.bx-sum {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 16px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bx-title {
+  color: var(--fg);
+  font-weight: 550;
+}
+.bx-c::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: currentColor;
+}
+.bx-c.ok {
+  color: var(--good);
+}
+.bx-c.error {
+  color: var(--bad);
+}
+.bx-c.cancelled {
+  color: var(--warn);
+}
+.bx-c.skipped {
+  color: var(--fg-3);
+}
+.bx-c.skipped::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.bx-c.running {
+  color: var(--accent-text);
+}
+.bx-time {
+  font-size: var(--fs-3);
+  color: var(--fg-2);
+}
+/* Run Script: what each change became, and the run in one sentence once it is over. */
+.bx-c.fate-committed {
+  color: var(--good);
+}
+.bx-c.fate-rolledBack {
+  color: var(--fg-2);
+}
+.bx-c.fate-unknown {
+  color: var(--warn);
+}
+.bx-summary {
+  padding: 0 16px 6px;
+  font-size: var(--fs-4);
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+.bx-keys {
+  display: flex;
+  gap: 2px;
+}
+.bx-keys kbd {
+  font-size: var(--fs-2);
+  opacity: 0.8;
+}
+.bx-prog {
+  height: 2px;
+  margin: 0 16px;
+  background: transparent;
+}
+.bx-prog.live {
+  background: var(--line);
+}
+.bx-prog i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-1);
+  background: var(--accent);
+  transition: width 0.2s var(--ease);
+}
+.bx-prog:not(.live) i {
+  opacity: 0;
+}
+.bx-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 12px;
+}
+/* One row however many statements: it scrolls sideways, edges fading, never wraps. */
+.bx-nav {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, transparent 0, #000 12px, #000 calc(100% - 16px), transparent 100%);
+  padding: 0 12px 0 4px;
+  scroll-padding: 0 24px;
+}
+.bx-nav::-webkit-scrollbar {
+  display: none;
+}
+.bx-chip {
+  flex: none;
+  max-width: 230px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px 0 8px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background 0.12s, box-shadow 0.12s, color 0.12s;
+}
+.bx-chip:hover {
+  background: var(--bg-3);
+  color: var(--fg);
+}
+.bx-chip.on {
+  color: var(--fg);
+  background: var(--seg-on);
+  box-shadow: inset 0 0 0 1px var(--accent-line), var(--shadow-seg);
+}
+.bx-chip.pending,
+.bx-chip.skipped {
+  color: var(--fg-4);
+}
+.bx-n {
+  font: 600 var(--fs-2)/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-3);
+}
+.bx-l {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mono);
+  font-size: var(--fs-3);
+}
+.bx-m {
+  flex: none;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.bx-chip.error .bx-m {
+  color: var(--bad);
+}
+.bx-chip.cancelled .bx-m {
+  color: var(--warn);
+}
+.bx-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg-4);
+}
+.bx-dot.ok {
+  background: var(--good);
+}
+.bx-dot.error {
+  background: var(--bad);
+}
+.bx-dot.cancelled {
+  background: var(--warn);
+}
+.bx-dot.unknown {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--warn);
+}
+.bx-dot.pending {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--fg-4);
+}
+.bx-dot.skipped {
+  width: 7px;
+  height: 1.5px;
+  border-radius: var(--r-1);
+}
+.bx-dot.handled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.bx-c.handled {
+  color: var(--accent-text);
+}
+.bx-c.handled::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.bx-chip.handled {
+  color: var(--fg-3);
+}
+.bx-dot.running {
+  background: var(--accent);
+  animation: bx-blink 1s ease-in-out infinite;
+}
+@keyframes bx-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+.bx-all {
+  flex: none;
+}
+.bx-list {
+  max-height: 360px;
+  overflow: auto;
+}
+.pop .bx-li {
+  gap: 8px;
+}
+.bx-li .bx-n {
+  min-width: 16px;
+  text-align: right;
+}
+.bx-ms {
+  min-width: 44px;
+  text-align: right;
+}
+.bx-head {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px 0 16px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+  border-top: 1px solid var(--line);
+}
+.bx-head b {
+  flex: none;
+  font-weight: 550;
+  color: var(--fg);
+}
+.bx-sql {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.bx-head .link {
+  flex: none;
+  color: var(--accent-text);
+}
+.bx-head .link:hover {
+  text-decoration: underline;
+}
+.bx-head .dim {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.sql-res.batch .sql-rh {
+  height: 32px;
+}
+
+/* Writing ---------------------------------------------------------------------
+   The run button in the warning tone while the page holds a transaction (a run continues it), the bars of open
+   transactions above the workspace (sql/TxBars.tsx), and the two confirmations (they reuse the Analyze sheet: .cs.az). */
+.sql-bar.write .run-split > .btn.primary {
+  background: var(--warn-fill);
+  border-color: var(--warn-fill);
+  color: var(--warn-fg);
+}
+.sql-bar.write.prod .run-split > .btn.primary {
+  background: var(--bad-fill);
+  border-color: var(--bad-fill);
+  color: var(--bad-fg);
+}
+
+.wm-bars {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+}
+.wm-bars .wm-bar + .wm-bar {
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--warn) 35%, transparent);
+}
+.wm-page.link {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 2px;
+}
+/* Solid, in the tone's ink (shell.css, with .banner); one line, the page link shortening first. */
+.wm-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 10px 0 14px;
+  white-space: nowrap;
+  background: linear-gradient(var(--warn-bg), var(--warn-bg)), var(--base);
+  color: var(--warn-ink);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--warn) 35%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--warn) 35%, transparent);
+  font-size: var(--fs-5);
+}
+.wm-bar > :not(.wm-page, .sql-fill) {
+  flex: none;
+}
+.wm-bar.prod {
+  background: linear-gradient(var(--bad-bg), var(--bad-bg)), var(--base);
+  color: var(--bad-ink);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--bad) 40%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--bad) 40%, transparent);
+}
+.wm-bar b {
+  font-weight: 600;
+}
+.wm-stat {
+  color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
+}
+.wm-stat.wm-risk {
+  color: inherit;
+  font-weight: 600;
+}
+.wm-bar .btn.outline {
+  background: var(--bg);
+}
+.wm-go.btn.primary {
+  background: var(--warn-fill);
+  border-color: var(--warn-fill);
+  color: var(--warn-fg);
+}
+.wm-bar.prod .wm-go.btn.primary,
+.wm.az.prod .wm-go.btn.primary {
+  background: var(--bad-fill);
+  border-color: var(--bad-fill);
+  color: var(--bad-fg);
+}
+
+.wm-pill {
+  flex: none;
+  height: 18px;
+  padding: 0 7px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-pill);
+  font: 600 var(--fs-2) var(--sans);
+}
+.wm-pill.warn {
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+}
+.wm-pill.ok {
+  color: var(--good-ink);
+  background: var(--good-bg);
+}
+.wm-pill.error {
+  color: var(--bad-ink);
+  background: var(--bad-bg);
+}
+.wm-affected {
+  font-weight: 600;
+  font-size: var(--fs-5);
+}
+.sql-err p.wm-rolled {
+  color: var(--bad-ink);
+  font-weight: 500;
+}
+
+.cs.az.wm {
+  width: 620px;
+}
+.wm .cs-body {
+  overflow: auto;
+  gap: 12px;
+}
+/* The transactions a reconnect, close or quit would roll back: one line each. */
+.dg-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--fs-5);
+  line-height: 1.7;
+}
+.wm-where {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  font-size: var(--fs-5);
+}
+.wm-where dt {
+  color: var(--fg-3);
+}
+.wm-where dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wm .wm-warn {
+  margin-top: 4px;
+  color: var(--warn);
+  font-weight: 500;
+}
+/* Run Script's confirmation (src/sql/Script.tsx) and Smart Run's (WriteMode.tsx): what changes first, then what stops
+   it; the statements sit in a disclosure. Quiet text is --fg-3, never the accent: the accent reads as an alarm here. */
+.cs.az.wm.mg {
+  width: 640px;
+}
+.mg .cs-head {
+  gap: 12px;
+}
+.mg .cs-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.mg-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mg-sep {
+  color: var(--fg-4);
+}
+.mg .cs-body {
+  gap: 12px;
+  padding-top: 14px;
+  font-size: var(--fs-5);
+  line-height: 1.5;
+}
+.mg p {
+  margin: 0;
+}
+.mg code {
+  font: 500 var(--fs-4) var(--mono);
+  color: var(--fg);
+}
+.mg .mg-dim {
+  color: var(--fg-3);
+}
+.mg-dim > svg {
+  vertical-align: -2px;
+}
+/* Statement numbers inside messages: a small tag, so "3" never reads as part of the sentence. */
+.mg-at {
+  display: inline-block;
+  min-width: 16px;
+  margin-right: 2px;
+  padding: 0 4px;
+  border-radius: var(--r-1);
+  background: var(--tag-bg);
+  font: 600 var(--fs-1)/16px var(--mono);
+  text-align: center;
+  color: var(--fg-2);
+}
+.mg-sum {
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  border-radius: var(--r-2);
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--fs-6);
+  color: var(--fg);
+}
+.mg-banner {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 9px 12px;
+  border-radius: var(--r-2);
+}
+.mg-banner > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.mg-banner.bad {
+  background: var(--bad-bg);
+  color: var(--fg);
+}
+.mg-banner.bad > svg,
+.mg-banner.bad b {
+  color: var(--bad);
+}
+.mg-banner.warn {
+  background: var(--warn-bg);
+}
+.mg-banner.warn > svg {
+  color: var(--warn);
+}
+.mg-banner ul {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 3px;
+}
+.mg-banner b + ul {
+  margin-top: 4px;
+}
+.mg-risk {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.mg-risk > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--warn);
+}
+.mg-risk p {
+  color: var(--fg);
+}
+.mg-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  color: var(--fg-3);
+}
+.mg-plan > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  list-style: none;
+  font-size: var(--fs-4);
+  font-weight: 500;
+  color: var(--fg-2);
+  cursor: default;
+}
+.mg-plan > summary::-webkit-details-marker {
+  display: none;
+}
+.mg-plan > summary:hover {
+  color: var(--fg);
+}
+.mg-plan > summary .mg-dim {
+  font-weight: 400;
+}
+.mg-plan[open] > summary svg {
+  transform: rotate(90deg);
+}
+.mg-steps {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: 320px;
+  overflow: auto;
+  border-radius: var(--r-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mg-steps > li {
+  display: grid;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.mg-steps > li:first-child {
+  border-top: 0;
+}
+.mg-steps > li.skip {
+  color: var(--fg-3);
+}
+.mg-steps > li.bad {
+  background: var(--bad-bg);
+}
+.mg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-4);
+}
+.mg-n {
+  flex: none;
+  min-width: 14px;
+  font: 600 var(--fs-2) var(--mono);
+  color: var(--fg-3);
+  text-align: right;
+}
+.mg-kind {
+  flex: none;
+  font-weight: 500;
+  color: var(--fg);
+}
+.mg-obj {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.mg-steps .az-sql {
+  max-height: 120px;
+  margin-left: 22px;
+  background: var(--bg);
+}
+.mg .mg-steps p {
+  margin-left: 22px;
+}

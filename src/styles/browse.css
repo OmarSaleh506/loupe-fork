@@ -1,0 +1,1707 @@
+/* Browse layout ------------------------------------------------------------ */
+.browse {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.browse-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.thead {
+  padding: 14px 18px 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.thead-id {
+  flex: 1;
+  min-width: 0;
+}
+.thead-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.thead-title .schema {
+  color: var(--fg-3);
+  font-size: var(--fs-7);
+}
+.thead-title h1 {
+  margin: 0;
+  font-size: var(--fs-8);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.thead-title .kind {
+  font: 600 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  padding: 3px 5px;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  align-self: center;
+}
+.thead-meta {
+  margin-top: 5px;
+  display: flex;
+  gap: 14px;
+  color: var(--fg-3);
+  font-size: var(--fs-4);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.thead-meta b {
+  color: var(--fg-2);
+  font-weight: 500;
+  font-family: var(--mono);
+  font-size: var(--fs-3);
+}
+.thead-meta .comment {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg-3);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 18px 10px;
+  min-height: 34px;
+}
+.fchip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  border-radius: var(--r);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font-size: var(--fs-4);
+  overflow: hidden;
+}
+.fchip > span {
+  padding: 0 7px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.fchip .c {
+  font-family: var(--mono);
+  color: var(--fg);
+}
+.fchip .o {
+  color: var(--accent-mark);
+  font-family: var(--mono);
+  padding: 0 2px;
+}
+.fchip .v {
+  font-family: var(--mono);
+  color: var(--t-str);
+}
+.fchip button {
+  height: 100%;
+  width: 22px;
+  display: grid;
+  place-items: center;
+  color: var(--fg-3);
+  border-left: 1px solid var(--line);
+}
+.fchip button:hover {
+  color: var(--fg);
+  background: var(--bg-4);
+}
+.toolbar .find {
+  width: 210px;
+  margin-left: auto;
+}
+.comparebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--r-2);
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+  color: var(--fg);
+  font-size: var(--fs-4);
+  animation: pop-in 0.16s var(--ease);
+}
+.comparebar .mk {
+  font: 700 var(--fs-1)/14px var(--mono);
+  width: 14px;
+  text-align: center;
+  border-radius: var(--r-1);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.filter-pop {
+  padding: 8px;
+}
+.filter-pop .ops {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.filter-pop .vals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.filter-pop .vals button {
+  padding: 2px;
+  border-radius: var(--r-1);
+}
+.filter-pop .vals button:hover {
+  box-shadow: 0 0 0 1px var(--accent-line);
+}
+
+/* Grid --------------------------------------------------------------------- */
+.grid {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+  border-top: 1px solid var(--line);
+  overscroll-behavior: contain;
+}
+.ghr,
+.gr {
+  display: grid;
+  grid-template-columns: var(--cols);
+  width: var(--row-w, max-content);
+  min-width: 100%;
+}
+.ghr {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line-2);
+}
+.gh {
+  position: relative;
+  padding: 8px 12px 7px;
+  border-right: 1px solid var(--line);
+  min-width: 0;
+  background: var(--bg-1);
+}
+.gh.gutter,
+.gh.filler {
+  border-right: 0;
+}
+.gh.gutter {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  border-right: 1px solid var(--line);
+}
+.gh.sticky {
+  position: sticky;
+  left: var(--gutter-w, 44px);
+  z-index: 2;
+}
+.gh-top {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: calc(100% - 14px);
+  min-width: 0;
+  height: 17px;
+  color: var(--fg);
+}
+.gh-name {
+  font-weight: 600;
+  font-size: var(--fs-5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A long name is cut, never the sort direction or the key marks beside it. */
+.gh-top > svg {
+  flex: none;
+}
+.gh-menu {
+  position: absolute;
+  right: 6px;
+  top: 7px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-1);
+  display: grid;
+  place-items: center;
+  color: var(--fg-3);
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.gh:hover .gh-menu {
+  opacity: 1;
+}
+.gh-menu:hover {
+  background: var(--bg-4);
+  color: var(--fg);
+}
+/* Filter by values: on hover beside the menu, and always (in the accent) while the column is filtered; only then does
+   the name give it room. */
+.gh.filtered .gh-top {
+  width: calc(100% - 34px);
+}
+.gh-fil {
+  position: absolute;
+  right: 24px;
+  top: 7px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--r-1);
+  display: grid;
+  place-items: center;
+  color: var(--fg-3);
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.gh:hover .gh-fil,
+.gh-fil.on {
+  opacity: 1;
+}
+.gh-fil.on {
+  color: var(--accent-mark);
+}
+.gh-fil:hover {
+  background: var(--bg-4);
+}
+/* The value list (ValueFilter.tsx): a mark column (kept ✓, excluded ⊘), the value, its count. */
+.pop.vf .vf-mark {
+  flex: none;
+  width: 14px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-mark);
+}
+.pop.vf .item.excluded .vf-mark {
+  color: var(--bad);
+}
+.pop.vf .item.excluded .grow {
+  text-decoration: line-through;
+  color: var(--fg-3);
+}
+.pop.vf .vf-n {
+  flex: none;
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+.vf-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 4px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+.vf-foot span {
+  flex: 1;
+}
+.vf-foot .link {
+  color: var(--accent-text);
+}
+.gh-type {
+  font: var(--fs-2)/15px var(--mono);
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 1px 0 6px;
+}
+.gh-type .q {
+  color: var(--fg-3);
+}
+.gh-type .fk {
+  color: var(--fg-4);
+}
+.gh-resize {
+  position: absolute;
+  right: -3px;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: col-resize;
+  z-index: 2;
+}
+.gh-resize:hover {
+  background: linear-gradient(90deg, transparent 3px, var(--accent) 3px, var(--accent) 4px, transparent 4px);
+}
+
+/* Column profiles: the header describes what the column contains */
+.prof {
+  height: 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  position: relative;
+}
+.prof.parts {
+  align-items: stretch;
+  height: 5px;
+  margin-top: 9px;
+  border-radius: var(--r-1);
+  overflow: hidden;
+  gap: 1.5px;
+}
+.prof.parts button {
+  min-width: 2px;
+  opacity: 0.85;
+  transition: opacity 0.1s, transform 0.1s;
+}
+.prof.parts button:hover {
+  opacity: 1;
+}
+.prof .nulls {
+  background: repeating-linear-gradient(135deg, var(--line-3) 0 2px, transparent 2px 4px);
+  min-width: 3px;
+}
+.prof.hist i {
+  flex: 1;
+  background: var(--hist);
+  border-radius: var(--r-1) var(--r-1) 0 0;
+  min-height: 0;
+}
+.prof .nullbar {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--line-3) 0 2px, transparent 2px 4px);
+}
+.prof.dist {
+  align-items: center;
+  gap: 8px;
+  font: var(--fs-2)/12px var(--mono);
+  color: var(--fg-3);
+  white-space: nowrap;
+}
+.prof.dist .n {
+  color: var(--fg-2);
+}
+
+/* Fixed height (Grid.tsx ROW_H): only the rows near the viewport are rendered, the rest are spacers of this pitch. */
+.gr {
+  height: 32px;
+  border-bottom: 1px solid var(--row-line);
+}
+.gr-gap {
+  width: var(--row-w, max-content);
+  min-width: 100%;
+}
+.gr:hover .gc {
+  background-color: var(--bg-2);
+}
+.gc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  border-right: 1px solid var(--col-line);
+  background: var(--bg);
+}
+.gc > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.gc.right {
+  justify-content: flex-end;
+}
+.gc.gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  justify-content: flex-end;
+  font: var(--fs-2) var(--mono);
+  color: var(--fg-4);
+  border-right: 1px solid var(--line);
+}
+.gc.sticky {
+  position: sticky;
+  left: var(--gutter-w, 44px);
+  z-index: 1;
+  border-right: 1px solid var(--line);
+}
+.scrolled-x .gc.sticky,
+.scrolled-x .gh.sticky {
+  box-shadow: var(--shadow-pin);
+}
+.gc.filler {
+  border-right: 0;
+}
+.gc-go {
+  position: absolute;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r);
+  display: none;
+  place-items: center;
+  color: var(--fg-2);
+  background: var(--bg-4);
+  box-shadow: 0 0 0 1px var(--line-2), -8px 0 8px var(--bg-2);
+}
+.gr:hover .gc-go {
+  display: grid;
+}
+.gc-go:hover {
+  color: var(--accent-mark);
+}
+.gr.on .gc,
+.gr.sel .gc {
+  background-color: var(--sel-bg);
+}
+.gr.on:hover .gc,
+.gr.sel:hover .gc {
+  background-color: var(--sel-hover);
+}
+.gr.sel .gc.gutter {
+  color: var(--accent-text);
+  box-shadow: inset 2px 0 0 var(--accent-line);
+}
+.gr.on .gc.gutter {
+  color: var(--accent-text);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.gr.on .gc-go,
+.gr.sel .gc-go {
+  box-shadow: 0 0 0 1px var(--line-2), -8px 0 8px var(--sel-bg);
+}
+/* The grid takes the keyboard when a cell is clicked: the cell cursor is its focus ring, so the container draws none. */
+.grid {
+  --cell-line: var(--accent);
+  --cell-fill: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.grid:focus {
+  outline: 0;
+}
+/* The cell cursor: the cell ⌘C copies and Return edits, in the focused row. */
+.gr .gc.cur {
+  outline: 1.5px solid var(--cell-line);
+  outline-offset: -1.5px;
+}
+/* A range of cells (⇧ with the arrows): tinted, and outlined as one rectangle by the cells on its edges. The cursor's own cell stays clear.
+ * Drawn on the cell itself: an absolutely positioned ::after in these flex cells shifts their content in WebKit. */
+.gc.rng {
+  background-image: linear-gradient(var(--cell-fill), var(--cell-fill));
+  box-shadow: var(--e-t, 0 0 transparent), var(--e-r, 0 0 transparent), var(--e-b, 0 0 transparent), var(--e-l, 0 0 transparent);
+}
+.gc.rng.cur {
+  background-image: none;
+}
+.gc.rng.rng-t {
+  --e-t: inset 0 1.5px 0 0 var(--cell-line);
+}
+.gc.rng.rng-r {
+  --e-r: inset -1.5px 0 0 0 var(--cell-line);
+}
+.gc.rng.rng-b {
+  --e-b: inset 0 -1.5px 0 0 var(--cell-line);
+}
+.gc.rng.rng-l {
+  --e-l: inset 1.5px 0 0 0 var(--cell-line);
+}
+/* Like the selection below: the cursor and its range take the accent only while the results have focus, grey otherwise. */
+.sql-res:not(.focus) .grid {
+  --cell-line: var(--fg-4);
+  --cell-fill: color-mix(in srgb, var(--fg-3) 14%, transparent);
+}
+/* Like a macOS table: the selection takes the accent only while the results have focus, grey otherwise. */
+.sql-res:not(.focus) .gr.sel .gc {
+  background-color: var(--bg-3);
+}
+.gr.marked .gc.gutter {
+  justify-content: center;
+}
+.mark {
+  font: 700 var(--fs-1)/15px var(--mono);
+  width: 16px;
+  text-align: center;
+  border-radius: var(--r-1);
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.grid-empty {
+  padding: 40px;
+  color: var(--fg-3);
+  text-align: center;
+}
+/* Loading (Grid.tsx SkeletonRows, BrowseView.tsx PendingTable): placeholders stand in the rows' and headers' own places. */
+.gr-skel {
+  pointer-events: none;
+}
+/* The strip's own 14px: 15px above (it collapses with the type line's 6px margin) and 5px of bar. */
+.prof.sk {
+  height: 5px;
+  margin-top: 15px;
+}
+/* Rows asked for again stay readable, quieter, until the answer replaces them; a quick answer never dims them. */
+.grid.refreshing .gr {
+  opacity: 0.5;
+  transition: opacity 0.2s var(--ease) 0.15s;
+}
+.reload.busy svg {
+  animation: sql-spin 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reload.busy svg {
+    animation: none;
+  }
+}
+/* A table size read after the page opened joins the end of the line. */
+.thead-meta .late {
+  animation: sk-in 0.24s var(--ease) both;
+}
+
+/* Structure --------------------------------------------------------------- */
+.structure {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 6px 18px 30px;
+}
+.structure section {
+  margin-top: 18px;
+}
+.structure .label {
+  margin-bottom: 8px;
+  display: flex;
+  gap: 8px;
+}
+.st-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.st-table td,
+.st-table th {
+  text-align: left;
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  white-space: nowrap;
+}
+.st-table th {
+  font-weight: 500;
+  color: var(--fg-3);
+  font-size: var(--fs-3);
+}
+.st-table td.name {
+  font-weight: 500;
+  white-space: normal;
+  max-width: 380px;
+}
+.nm-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.col-comment {
+  margin: 3px 0 0 19px;
+  font-weight: 400;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.st-table .mono {
+  color: var(--fg-2);
+}
+.st-table td.wrap {
+  white-space: normal;
+  color: var(--fg-3);
+  max-width: 360px;
+}
+.st-table .link {
+  color: var(--fg-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 3px;
+}
+.st-table .link:hover {
+  color: var(--accent-mark);
+}
+.thead-comment {
+  margin-top: 4px;
+  color: var(--fg-3);
+  font-size: var(--fs-4);
+  max-width: 720px;
+}
+
+/* Live states ------------------------------------------------------------- */
+.browse-none {
+  margin: auto;
+  max-width: 420px;
+  color: var(--fg-2);
+}
+.browse-none .label {
+  margin-bottom: 8px;
+}
+.grid-state {
+  position: sticky;
+  left: 0;
+  width: min(100%, 720px);
+  padding: 18px 20px;
+  color: var(--fg-3);
+  font-size: var(--fs-4);
+}
+.grid-state.err {
+  color: var(--fg);
+}
+.grid-state.err .btn {
+  margin-top: 10px;
+}
+.grid-state .dim {
+  margin-top: 4px;
+}
+/* The first page could not load (src/browse/BrowseView.tsx RowsUnavailable): in the grid's place, left-aligned like the
+   tab state, never a line lost at the top of an empty grid. */
+.browse-off {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.browse-off-in {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.browse-off .ico {
+  color: var(--fg-3);
+  margin-bottom: 4px;
+}
+.browse-off.lost .ico {
+  color: var(--bad);
+}
+.browse-off h2 {
+  margin: 0;
+  font-size: var(--fs-7);
+  font-weight: 600;
+}
+.browse-off p {
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.browse-off p.detail {
+  color: var(--fg-3);
+  font: var(--fs-3) / 1.45 var(--mono);
+}
+.browse-off .btn {
+  margin-top: 8px;
+}
+.st-table .link {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+/* Selection count ------------------------------------------------------------------- */
+.grid-sel {
+  position: sticky;
+  left: 12px;
+  bottom: 12px;
+  z-index: 4;
+  width: max-content;
+  margin: 10px 0 12px 12px;
+  padding: 3px 4px 3px 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--r-2);
+  background: var(--elev);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: var(--shadow-pop);
+  color: var(--fg-3);
+  font-size: var(--fs-4);
+  animation: pop-in 0.12s var(--ease);
+}
+.grid-sel > span {
+  margin-right: 6px;
+}
+.grid-sel b {
+  color: var(--fg);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cell editor ------------------------------------------------------------------------
+ * A card next to the cell (a centred panel for JSON): the column and its type, one primary control, quiet messages,
+ * then a footer with Set NULL on the left and the actions on the right. */
+.pop.ed-card {
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-3);
+  backdrop-filter: blur(24px) saturate(150%);
+  font-size: var(--fs-6);
+}
+.ed-head {
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px 0;
+}
+.ed-nm {
+  font: 600 var(--fs-7)/1.25 var(--sans);
+  letter-spacing: -0.005em;
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.ed-ty {
+  font: var(--fs-3)/1.3 var(--mono);
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
+}
+.ed-req {
+  color: var(--fg-4);
+}
+.ed-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 12px 16px 14px;
+}
+
+/* The primary field */
+.ed-in {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border: 0;
+  outline: 0;
+  border-radius: var(--r-2);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--fg);
+  font: var(--fs-6)/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  transition: box-shadow 0.12s;
+}
+.ed-in.mono {
+  font: var(--fs-6)/1.5 var(--mono);
+}
+.ed-in:focus {
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-bg);
+}
+.ed-in.bad,
+.ed-in.bad:focus {
+  box-shadow: inset 0 0 0 1px var(--bad), 0 0 0 3px var(--bad-bg);
+}
+.ed-in::placeholder {
+  color: var(--fg-4);
+}
+.ed-area {
+  height: auto;
+  max-height: 50vh;
+  padding: 8px 11px;
+  resize: none;
+}
+.ed-field {
+  position: relative;
+  display: block;
+}
+/* The grid's NULL token over the empty field: NULL is chosen, not typed. */
+.ed-nulltok {
+  position: absolute;
+  left: 11px;
+  top: 11px;
+  pointer-events: none;
+}
+
+/* Dates and times: the picker leads; the exact value sits beneath it as a quieter readout, editable for precision. */
+.ed-when {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ed-pickrow {
+  display: flex;
+  gap: 8px;
+}
+.ed-lab-wrap {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+.ed-lab {
+  font: 500 var(--fs-3)/1 var(--sans);
+  color: var(--fg-3);
+}
+.ed-zone {
+  flex: 0 0 92px;
+}
+/* WebKit sets a date field's text at the top of the box: centre it like every other field. */
+.ed-pick::-webkit-datetime-edit {
+  padding: 0;
+  line-height: 34px;
+}
+.ed-pick::-webkit-date-and-time-value {
+  text-align: left;
+}
+.ed-pick::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+}
+.ed-pick.blank:not(:focus)::-webkit-datetime-edit {
+  visibility: hidden;
+}
+.ed-exact {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: text;
+  transition: box-shadow 0.12s, background 0.12s;
+}
+.ed-exact:focus-within {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line), 0 0 0 3px var(--accent-bg);
+}
+.ed-exact.bad {
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+.ed-exact-k {
+  flex: none;
+  width: 72px;
+  font: 500 var(--fs-2)/1 var(--sans);
+  color: var(--fg-3);
+}
+.ed-exact-in {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-2);
+  font: var(--fs-4) var(--mono);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.ed-exact-in:focus {
+  color: var(--fg);
+}
+.ed-exact-in::placeholder {
+  color: var(--fg-4);
+}
+.ed-exact .ed-nulltok {
+  left: 92px;
+  top: 9px;
+}
+.ed-when.nulled .ed-pickrow,
+.ed-choices.nulled {
+  opacity: 0.45;
+}
+
+/* Booleans: a segmented pair. Enums: a list to choose from. Both are one radio group. */
+/* Focus: a hairline in the accent's text colour with a soft inner wash, like a focused field; visible, not heavy. */
+.ed-choice:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 1px var(--accent-mark), inset 0 0 0 3px var(--accent-bg);
+}
+.ed-choices.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-3);
+  background: var(--seg-bg);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.ed-choices.pair .ed-choice {
+  height: 30px;
+  border-radius: var(--r-2);
+  color: var(--fg-3);
+  font: 500 var(--fs-5) var(--mono);
+  transition: color 0.12s, background 0.12s;
+}
+.ed-choices.pair .ed-choice:hover {
+  color: var(--fg);
+}
+.ed-choices.pair .ed-choice.on {
+  background: var(--seg-on);
+  color: var(--fg);
+  box-shadow: var(--shadow-seg);
+}
+.ed-choices.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 264px;
+  margin: 0 -8px;
+  overflow: auto;
+}
+.ed-choices.list .ed-choice {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+}
+.ed-choices.list .ed-choice:hover {
+  background: var(--hatch);
+}
+.ed-choices.list .ed-choice.on {
+  background: var(--accent-bg);
+}
+.ed-tick {
+  color: var(--accent-text);
+  opacity: 0;
+}
+.ed-choice.on .ed-tick {
+  opacity: 1;
+}
+
+/* Messages under the control: guidance in grey, a problem in red. */
+.ed-msgs {
+  display: grid;
+  gap: 4px;
+}
+.ed-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-4);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.ed-msg svg {
+  flex: none;
+  margin-top: 2px;
+}
+.ed-msg.bad {
+  color: var(--bad);
+}
+
+/* Actions */
+.ed-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--col-line);
+}
+.ed-spacer {
+  flex: 1;
+}
+.ed-nullbtn {
+  flex: none;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-2);
+  color: var(--fg-3);
+  font: 500 var(--fs-5) var(--sans);
+  transition: color 0.12s, background 0.12s;
+}
+.ed-nullbtn:hover {
+  color: var(--fg);
+  background: var(--hatch);
+}
+.ed-nullbtn.on {
+  color: var(--accent-text);
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.btn.ed-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: var(--r-2);
+  font-size: var(--fs-6);
+}
+.btn.ed-btn:not(.primary) {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.ed-btn kbd {
+  min-width: 0;
+  margin-left: 2px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fg-4);
+  font-size: var(--fs-3);
+}
+.btn.primary.ed-btn kbd {
+  color: inherit;
+  opacity: 0.7;
+}
+.ed-card button:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
+}
+
+/* JSON: a panel of its own over the window, sized for a document. */
+.ed-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--scrim);
+}
+.pop.ed-panel {
+  position: relative;
+  width: min(760px, 100%);
+  height: min(640px, calc(100vh - 96px));
+}
+.ed-panel .ed-head {
+  padding: 18px 20px 0;
+}
+.ed-panel .ed-body {
+  flex: 1;
+  padding: 14px 20px 16px;
+}
+.ed-panel .ed-field {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.ed-panel .ed-area {
+  flex: 1;
+  max-height: none;
+  padding: 12px 14px;
+  font-size: var(--fs-5);
+  line-height: 1.6;
+  tab-size: 2;
+}
+.ed-panel .ed-foot {
+  padding: 12px 16px;
+}
+
+/* A coloured textarea: the tokens drawn underneath in the same box, the textarea on top showing caret and selection. */
+.hl-under {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  margin: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+.ed-in.hl-over {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--fg);
+}
+.hl-over + .ed-nulltok,
+.hl-under ~ .ed-nulltok {
+  z-index: 2;
+}
+
+/* PostgreSQL arrays: the elements as a list, one row each; or the array syntax as text. */
+.ae {
+  display: grid;
+  gap: 8px;
+}
+.ae.nulled .ae-list,
+.ae.nulled .ae-empty > :not(.v-null, button) {
+  opacity: 0.45;
+}
+.ae-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ae-count {
+  font: 500 var(--fs-4) var(--sans);
+  color: var(--fg-3);
+}
+.ae-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r-2);
+  color: var(--fg-3);
+  font: 500 var(--fs-4) var(--sans);
+  white-space: nowrap;
+  transition: color 0.12s, background 0.12s;
+}
+.ae-act:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--hatch);
+}
+.ae-act:disabled {
+  opacity: 0.4;
+}
+.ae-seg {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  margin-left: 4px;
+  padding: 2px;
+  border-radius: var(--r-2);
+  background: var(--seg-bg);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.ae-seg button {
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--r);
+  color: var(--fg-3);
+  font: 500 var(--fs-3) var(--sans);
+}
+.ae-seg button.on {
+  background: var(--seg-on);
+  color: var(--fg);
+  box-shadow: var(--shadow-seg);
+}
+.ae-seg button:disabled:not(.on) {
+  opacity: 0.4;
+}
+.ae-list {
+  display: grid;
+  gap: 1px;
+  max-height: 320px;
+  margin: 0;
+  padding: 3px;
+  overflow: auto;
+  list-style: none;
+  border-radius: var(--r-3);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.ae-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 3px 0 4px;
+  border-radius: var(--r-2);
+}
+.ae-row:hover {
+  background: var(--hatch);
+}
+.ae-row:focus-within {
+  background: var(--accent-bg);
+}
+.ae-idx {
+  flex: none;
+  width: 26px;
+  text-align: right;
+  font: var(--fs-2) var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-4);
+}
+.ae-cell {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.ae-in {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  outline: 0;
+  border-radius: var(--r);
+  background-color: transparent;
+  font: var(--fs-5) var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: box-shadow 0.12s, background 0.12s;
+}
+.ae-in:focus {
+  background-color: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.ae-row.bad .ae-in {
+  box-shadow: inset 0 0 0 1px var(--bad);
+}
+.ae-in::placeholder {
+  color: var(--fg-4);
+  font: italic var(--fs-4) var(--sans);
+}
+.ae-bool {
+  cursor: pointer;
+}
+.ae-sel {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 24px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--fg-3) 50%), linear-gradient(135deg, var(--fg-3) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 11px, calc(100% - 9px) 11px;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+.ae-nulltok {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.ae-acts {
+  flex: none;
+  display: flex;
+  gap: 1px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.ae-row:hover .ae-acts,
+.ae-row:focus-within .ae-acts {
+  opacity: 1;
+}
+.ae-acts button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r);
+  color: var(--fg-3);
+}
+.ae-acts button:hover:not(:disabled) {
+  color: var(--fg);
+  background: var(--hatch);
+}
+.ae-acts button:disabled {
+  opacity: 0.3;
+}
+.ae-acts button.on {
+  color: var(--accent-text);
+  background: var(--accent-bg);
+}
+.ae-more {
+  display: flex;
+  justify-content: center;
+  padding: 4px;
+}
+.ae-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-3);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--fg-3);
+  font-size: var(--fs-5);
+}
+.ae-empty .ae-act {
+  margin-left: auto;
+}
+.ae-text {
+  min-height: 84px;
+}
+
+/* Confirmation sheet ---------------------------------------------------------------- */
+.ed-sheet {
+  width: 640px;
+  outline: 0;
+}
+.ed-prod {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  color: var(--bad);
+  background: var(--bad-bg);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-4);
+  font-weight: 500;
+}
+/* Confirming on Production writes live data at once: the button takes the danger colour, as Write Mode's does, so it
+ * never looks like an ordinary primary action. */
+.ed-sheet:has(> .ed-prod) .cs-foot .btn.primary {
+  background: var(--bad);
+  color: var(--bad-fg);
+}
+.ed-sub {
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.ed-dl {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: var(--fs-5);
+}
+.ed-dl dt {
+  color: var(--fg-3);
+}
+.ed-dl dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ed-diff {
+  max-height: 240px;
+  overflow: auto;
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  font: var(--fs-4)/1.55 var(--mono);
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.ed-diff > div {
+  display: flex;
+  gap: 8px;
+  padding: 0 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ed-diff .g {
+  width: 8px;
+  flex: none;
+  opacity: 0.7;
+}
+.ed-diff .rem {
+  background: var(--rem-bg);
+  color: var(--rem);
+}
+.ed-diff .add {
+  background: var(--add-bg);
+  color: var(--add);
+}
+.ed-diff .chg {
+  background: var(--chg-bg);
+}
+.ed-diff .mov {
+  background: var(--accent-bg);
+}
+
+/* An array's change, element by element */
+.ad {
+  display: grid;
+  gap: 6px;
+}
+.ad-sum {
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.ad-list > div {
+  align-items: baseline;
+}
+.ad-list .g {
+  color: var(--fg-3);
+}
+.ad-list .add .g {
+  color: var(--add);
+}
+.ad-list .rem .g {
+  color: var(--rem);
+}
+.ad-list .chg .g {
+  color: var(--chg);
+}
+.ad-list .mov .g {
+  color: var(--accent-text);
+}
+.ad-i {
+  flex: none;
+  min-width: 30px;
+  text-align: right;
+  color: var(--fg-4);
+  font-variant-numeric: tabular-nums;
+}
+.ad-v {
+  min-width: 0;
+}
+.ad-list .rem .ad-v {
+  text-decoration: line-through;
+  text-decoration-color: var(--rem-line);
+}
+.ad-was {
+  text-decoration: line-through;
+  text-decoration-color: var(--chg-line);
+  opacity: 0.75;
+}
+.ad-to {
+  margin: 0 6px;
+  color: var(--fg-4);
+}
+.ad-note {
+  margin-left: 8px;
+  font: var(--fs-2) var(--sans);
+  color: var(--accent-text);
+}
+.ad-fold {
+  justify-content: center;
+  color: var(--fg-4);
+  font: var(--fs-2)/22px var(--sans);
+  background: var(--col-line);
+}
+.ed-empty {
+  font: italic var(--fs-3) var(--sans);
+  color: var(--fg-3);
+}
+.ed-sql {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  max-height: 180px;
+  overflow: auto;
+  border-radius: var(--r);
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: var(--fs-3)/1.55 var(--mono);
+  color: var(--fg-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+/* View SQL: the statement and its parameters, folded away under the diff. */
+.ed-tech > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px 0 6px;
+  margin-left: -6px;
+  border-radius: var(--r-2);
+  list-style: none;
+  color: var(--fg-3);
+  font: 500 var(--fs-4) var(--sans);
+  cursor: default;
+  transition: color 0.12s, background 0.12s;
+}
+.ed-tech > summary::-webkit-details-marker {
+  display: none;
+}
+.ed-tech > summary:hover {
+  color: var(--fg);
+  background: var(--hatch);
+}
+.ed-tech > summary:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
+}
+.ed-tech-car {
+  transition: transform 0.12s;
+}
+.ed-tech[open] .ed-tech-car {
+  transform: rotate(90deg);
+}
+.ed-tech-n {
+  color: var(--fg-4);
+  font-weight: 400;
+}
+.ed-tech-body {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ed-tech .ed-sql {
+  margin: 0;
+}
+.ed-params {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font: var(--fs-3)/1.55 var(--mono);
+}
+.ed-params > div {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+.ed-params dt {
+  padding-top: 1px;
+  text-align: right;
+  color: var(--accent-text);
+}
+.ed-params dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--fg-2);
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+/* A document parameter: indented, in its own scrolling box so a large one never makes the sheet tall. */
+.ed-doc {
+  margin: 0;
+  padding: 6px 10px;
+  max-height: 200px;
+  overflow: auto;
+  border-radius: var(--r);
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font: inherit;
+  white-space: pre;
+}
+.tk-kw {
+  color: var(--sx-kw, var(--t-bool));
+}
+.tk-ph {
+  color: var(--accent-text);
+}
+.ed-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+}
+.ed-note.good {
+  color: var(--good);
+}
+.ed-note.bad {
+  color: var(--bad);
+  overflow-wrap: anywhere;
+}
+.ed-conflict {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--warn-bg);
+  color: var(--fg);
+  font-size: var(--fs-4);
+}
+.ed-conflict .ed-sql {
+  align-self: stretch;
+  margin: 0;
+}
+
+/* Export ----------------------------------------------------------------------------- */
+.ex-pop {
+  padding: 6px 4px 4px;
+}
+.ex-fmt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 8px;
+}
+.ex-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 6px;
+  color: var(--fg-2);
+  font-size: var(--fs-4);
+}
+.ex-check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.ex-head {
+  padding: 6px 8px 4px;
+}
+.ex-n {
+  font: var(--fs-3) var(--mono);
+  color: var(--fg-3);
+}
+.ex-note {
+  padding: 2px 8px 6px;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.ex-sheet {
+  width: 480px;
+}
+.ex-p {
+  margin: 0;
+  font-size: var(--fs-5);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.ex-path {
+  font: var(--fs-3) var(--mono);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.ex-bar {
+  position: relative;
+  height: 3px;
+  border-radius: var(--r-1);
+  background: var(--bg-4);
+  overflow: hidden;
+}
+.ex-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  border-radius: var(--r-1);
+  background: var(--accent);
+  animation: ex-run 1.1s var(--ease) infinite alternate;
+}
+@keyframes ex-run {
+  to {
+    left: 70%;
+  }
+}
+.ex-stats {
+  display: flex;
+  gap: 16px;
+  font: var(--fs-4) var(--mono);
+  color: var(--fg-3);
+}
+.ex-stats b {
+  color: var(--fg);
+  font-weight: 550;
+}

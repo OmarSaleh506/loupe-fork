@@ -1,0 +1,280 @@
+/* The shared visual language for typed values.
+ * Defaults are the JSON forms (subdued type hues). Relational surfaces (.ink) neutralise them:
+ * there the column already declares the type, so form and alignment carry it instead of hue. */
+.v-null {
+  display: inline-block;
+  font: 600 var(--fs-1)/14px var(--sans);
+  letter-spacing: 0.09em;
+  color: var(--t-null);
+  padding: 0 4px;
+  border-radius: var(--r-1);
+  background: repeating-linear-gradient(135deg, var(--hatch) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1px var(--line);
+  vertical-align: 1px;
+}
+.v-bool {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  color: var(--t-bool);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.v-bool i {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+.v-bool.t i {
+  background: currentColor;
+}
+.v-bool.f {
+  color: var(--fg-3);
+}
+.v-num {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  color: var(--t-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero";
+}
+.v-str {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  color: var(--t-str);
+  white-space: nowrap;
+}
+.v-str.wrap {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.v-str.multi {
+  display: block;
+  white-space: pre-wrap;
+  padding: 6px 8px;
+  margin: 2px 0;
+  border-radius: var(--r);
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+}
+.v-str .q {
+  color: var(--t-punct);
+}
+.v-str .more {
+  margin-left: 6px;
+  color: var(--fg-3);
+  font-family: var(--sans);
+  font-size: var(--fs-2);
+}
+/* Timestamps: the date recedes, the clock reads, extra precision is there but quiet */
+.v-time {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  color: var(--fg);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.v-time .d {
+  color: var(--fg-3);
+}
+.v-time .f {
+  color: var(--fg-4);
+}
+.v-time .z {
+  color: var(--fg-4);
+}
+/* UUIDs: the first group identifies, the rest is evidence */
+.v-uuid {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.v-uuid .rest {
+  color: var(--fg-4);
+}
+.v-url {
+  font-family: var(--mono);
+  font-size: var(--fs-4);
+  color: var(--t-str);
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.v-text {
+  color: var(--fg);
+}
+
+/* Relational surfaces: ink, not hue */
+.ink .v-num,
+.ink .v-str,
+.ink .v-bool.t {
+  color: var(--fg);
+}
+
+/* States: tone only where the value is a state */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  font: 500 var(--fs-3)/1 var(--sans);
+  white-space: nowrap;
+  color: var(--fg-2);
+  background: var(--tag-bg);
+}
+.tag::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.tag.good {
+  color: var(--good);
+  background: var(--good-bg);
+}
+.tag.warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+}
+.tag.bad {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+.tag.neutral::before {
+  opacity: 0.45;
+}
+.tag.dimmed {
+  opacity: 0.6;
+}
+
+.chips {
+  display: inline-flex;
+  gap: 3px;
+  white-space: nowrap;
+}
+.chip {
+  font: 500 var(--fs-2)/16px var(--mono);
+  padding: 0 5px;
+  border-radius: var(--r-1);
+  color: var(--fg-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+/* A NULL element is not text: a quieter box, the NULL word in the null ink. */
+.chip.nul {
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: var(--hatch);
+}
+.ae-nul {
+  font: 600 var(--fs-1)/16px var(--sans);
+  letter-spacing: 0.08em;
+}
+.chip-more {
+  font: var(--fs-2)/16px var(--mono);
+  align-self: center;
+}
+.v-arr {
+  font: var(--fs-3) var(--mono);
+}
+
+/* Structured values as tokens (JSON, PostgreSQL arrays): the theme's value inks. */
+.tk-key {
+  color: var(--t-key);
+}
+.tk-str {
+  color: var(--t-str);
+}
+.tk-num {
+  color: var(--t-num);
+}
+.tk-bool {
+  color: var(--t-bool);
+}
+.tk-null {
+  color: var(--t-null);
+}
+.tk-p {
+  color: var(--t-punct);
+}
+
+.peek {
+  font-family: var(--mono);
+  font-size: var(--fs-3);
+  color: var(--t-punct);
+  white-space: nowrap;
+}
+.peek .k {
+  color: var(--t-key);
+}
+.peek b {
+  font-weight: 500;
+  color: var(--fg);
+}
+.peek .pe {
+  margin-right: 9px;
+}
+.peek .pe .k {
+  margin-right: 5px;
+}
+.peek .n {
+  color: var(--fg-2);
+}
+.peek .pi {
+  margin-right: 6px;
+}
+.peek .pk-v .v-str,
+.peek .pk-v .v-num,
+.peek .pk-v .v-time,
+.peek .pk-v .v-uuid,
+.peek .pi .v-str {
+  font-size: var(--fs-3);
+}
+
+.jk {
+  font: 500 var(--fs-2)/1 var(--mono);
+  letter-spacing: 0.02em;
+  color: var(--fg-3);
+}
+
+mark {
+  background: var(--mark-bg);
+  color: inherit;
+  border-radius: var(--r-1);
+}
+
+/* A reference reads as the thing it points at */
+.v-ref {
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-underline-offset: 3px;
+}
+.ins-subref {
+  color: var(--fg-2);
+}
+
+/* NULL display setting: plain text and blank forms (the badge is the default above) */
+.v-null.text {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font: italic 400 var(--fs-4)/14px var(--mono);
+  letter-spacing: 0;
+  color: var(--fg-4);
+  vertical-align: baseline;
+}
+.v-null.blank {
+  min-width: 24px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}

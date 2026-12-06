@@ -1,0 +1,24 @@
+node_modules
+dist
+src-tauri/target
+# scripts/release.sh output
+release
+src-tauri/gen
+.DS_Store
+# Compiled from src-tauri/icons/Loupe.icon on every build (build-catalog.sh).
+src-tauri/icons/Assets.car
+# Real connection exports carry passwords; only dev/tabularis-sample.json is committed.
+tabularis-connections*.json
+# Local secrets, app data and scratch: never committed.
+.env
+.env.*
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+*.pem
+*.key
+*.p12
+*.tmp

@@ -1,0 +1,1158 @@
+/* Entity Timeline (src/timeline/TimelineView.tsx). One rail, quiet rows, the time on the leading edge and the source
+ * on the trailing one. Category hues only touch the small node glyphs; everything else is ink. */
+.et {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  container: et / inline-size;
+}
+
+/* Header ------------------------------------------------------------------------ */
+.et-head {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 28px;
+  padding: 14px 20px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.et-id {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.et-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 var(--fs-2)/1 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.et-title {
+  margin: 6px 0 3px;
+  font: 600 var(--fs-8)/1.25 var(--sans);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.et-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  min-width: 0;
+}
+.et-sub .mono {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-stats {
+  flex: none;
+  display: flex;
+  gap: 22px;
+  margin: 0;
+}
+.et-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.et-stats dt {
+  font: 500 var(--fs-2)/1 var(--sans);
+  color: var(--fg-3);
+}
+.et-stats dd {
+  margin: 0;
+  font: 600 var(--fs-7)/1.2 var(--sans);
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.et-range dd {
+  font-size: var(--fs-6);
+  font-weight: 550;
+  line-height: 1.35;
+}
+.et-range .dim {
+  font-size: var(--fs-2);
+  line-height: 1;
+}
+.et-acts {
+  flex: none;
+  display: flex;
+  gap: 6px;
+}
+
+/* Coverage line --------------------------------------------------------------- */
+.et-cov {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 12px 4px 20px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.et-cov > svg {
+  flex: none;
+}
+.et-cov.complete > svg {
+  color: var(--good);
+}
+.et-cov.partial {
+  background: color-mix(in srgb, var(--warn-bg) 60%, var(--bg-1));
+}
+.et-cov.partial > svg {
+  color: var(--warn);
+}
+.et-cov b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.et-cov-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-cov.running .et-cov-t .mono {
+  color: var(--fg);
+}
+.et-cov .btn {
+  flex: none;
+  height: 22px;
+}
+.et-honest {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r);
+  color: var(--fg-3);
+  font-size: var(--fs-3);
+  white-space: nowrap;
+}
+.et-honest:hover {
+  color: var(--fg);
+  background: var(--bg-3);
+}
+.et-bar {
+  flex: 0 1 140px;
+  min-width: 60px;
+  height: 3px;
+  border-radius: var(--r-1);
+  background: var(--bg-4);
+  overflow: hidden;
+}
+.et-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s var(--ease);
+}
+.et-spin {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-3);
+  border-top-color: var(--accent);
+  animation: et-spin 0.8s linear infinite;
+}
+@keyframes et-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Body ---------------------------------------------------------------------------- */
+.et-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 34%, 420px);
+  position: relative;
+}
+.et-main {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.et-sum {
+  flex: none;
+  padding: 10px 20px 2px;
+}
+.et-sum-p.full {
+  display: block;
+}
+.et-sum-more {
+  margin-bottom: 2px;
+  font-size: var(--fs-3);
+  color: var(--accent-text);
+}
+.et-sum-h {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-3);
+}
+.et-sum-h:hover .label {
+  color: var(--fg);
+}
+.et-sum-h .dim {
+  font-size: var(--fs-3);
+}
+.et-sum-p {
+  margin: 6px 0 2px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-width: 96ch;
+  font-size: var(--fs-6);
+  line-height: 1.6;
+  color: var(--fg-2);
+}
+
+/* Filters --------------------------------------------------------------------- */
+.et-filters {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px 20px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.et-search {
+  flex: 0 1 220px;
+  min-width: 140px;
+}
+.et-search input {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.et-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+.et-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-3);
+  color: var(--fg-4);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-decoration: line-through;
+  text-decoration-color: var(--line-3);
+}
+.et-chip.on {
+  color: var(--fg-2);
+  text-decoration: none;
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.et-chip:hover {
+  color: var(--fg);
+}
+.et-chip-n {
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.et-fl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.et-fl-row > .btn {
+  height: 24px;
+}
+.et-date {
+  height: 24px;
+  padding: 0 6px;
+  width: 124px;
+}
+.et-date input {
+  font: var(--fs-4) var(--mono);
+  color: var(--fg-2);
+}
+/* WebKit fills an empty date field with a sample date; an empty filter shows only its label until focused. */
+.et-date {
+  position: relative;
+}
+.et-date.empty:not(:focus-within) input::-webkit-datetime-edit {
+  opacity: 0;
+}
+.et-date-ph {
+  display: none;
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: var(--fs-4);
+  color: var(--fg-4);
+  pointer-events: none;
+}
+.et-date.empty:not(:focus-within) .et-date-ph {
+  display: block;
+}
+.et-date input::-webkit-calendar-picker-indicator {
+  opacity: 0.5;
+}
+.et-depth button {
+  height: 20px;
+  font-size: var(--fs-3);
+}
+.et-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 4px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.et-toggle input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.et-check {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--r-1);
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.et-check.on {
+  background: var(--accent);
+  box-shadow: none;
+  -webkit-mask: none;
+  position: relative;
+}
+.et-check.on::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1.5px;
+  width: 3px;
+  height: 6px;
+  border: solid var(--accent-fg);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.et-fnote {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 20px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  background: var(--accent-bg);
+  border-bottom: 1px solid var(--line);
+}
+.et-fnote b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.et-fnote .btn {
+  height: 20px;
+  color: var(--accent-text);
+}
+
+/* The list ------------------------------------------------------------------------ */
+.et-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: 0;
+  --et-x: 88px; /* the rail, under the node glyphs */
+}
+.et-list-empty {
+  flex: 1;
+  padding: 40px 20px;
+  color: var(--fg-3);
+  font-size: var(--fs-5);
+}
+.et-track {
+  position: relative;
+  margin: 4px 0 24px;
+}
+.et-track::before {
+  content: "";
+  position: absolute;
+  left: var(--et-x);
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-2);
+}
+.et-track > * {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.et-day {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 0 20px 6px calc(var(--et-x) - 6px);
+}
+.et-day-d {
+  position: relative;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font: 600 var(--fs-4)/1.3 var(--sans);
+  color: var(--fg);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.et-day-gap {
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+  padding-bottom: 2px;
+}
+.et-day-n {
+  margin-left: auto;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+  padding-bottom: 2px;
+}
+.et-ev,
+.et-grp {
+  display: grid;
+  grid-template-columns: 62px 28px minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 0 16px 0 12px;
+  text-align: left;
+  border-radius: 0;
+  cursor: default;
+}
+.et-ev:hover,
+.et-grp:hover {
+  background: var(--bg-2);
+}
+.et-ev.on {
+  background: var(--sel-bg);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.et-list:focus-visible .et-ev.on {
+  box-shadow: inset 2px 0 0 var(--accent), inset 0 0 0 1px var(--accent-line);
+}
+.et-ev.in-grp .et-body-c {
+  padding-left: 10px;
+}
+.et-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding-right: 8px;
+  line-height: 1.15;
+}
+.et-hm {
+  font: 500 var(--fs-4) var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-2);
+}
+.et-time small {
+  font-size: var(--fs-1);
+  color: var(--fg-4);
+  white-space: nowrap;
+}
+.et-time small.nz {
+  color: var(--warn);
+  opacity: 0.85;
+}
+.et-time small.as {
+  color: var(--accent-text);
+}
+/* Times whose place against instants is not known: a quiet ≈ and a dashed node, never a louder colour. */
+.et-approx {
+  margin-right: 2px;
+  color: var(--warn);
+  font-weight: 600;
+}
+.et-ev.unsure .et-dot,
+.et-grp.unsure .et-dot {
+  box-shadow: none;
+  outline: 1px dashed var(--line-3);
+  outline-offset: -1px;
+}
+.et-day-unsure {
+  font-size: var(--fs-2);
+  color: var(--warn);
+  padding-bottom: 2px;
+}
+.et-zone-btn.on {
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.et-zone-pop {
+  padding: 8px 8px 6px;
+}
+.et-zone-pop p {
+  margin: 6px 0 0;
+  font-size: var(--fs-4);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.et-zone-pop p.dim {
+  color: var(--fg-3);
+}
+.et-zone-pop .mono {
+  font-size: var(--fs-2);
+}
+.et-radio {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.et-radio.on {
+  box-shadow: inset 0 0 0 3.5px var(--accent);
+}
+.et-zone-other {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 6px;
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+}
+.et-zone-other select {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  font: var(--fs-4) var(--sans);
+  color: var(--fg);
+  background: var(--bg);
+  border: 0;
+  border-radius: var(--r);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.et-link {
+  margin-top: 6px;
+  font-size: var(--fs-3);
+  color: var(--accent-text);
+  text-align: left;
+}
+.et-link:hover {
+  text-decoration: underline;
+}
+.et-node {
+  display: flex;
+  justify-content: center;
+}
+.et-dot {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--fg-3);
+  flex: none;
+}
+.et-ev.on .et-dot {
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+}
+.et-dot.stack {
+  box-shadow: inset 0 0 0 1px var(--line-2), 2px 2px 0 -1px var(--bg), 2px 2px 0 0 var(--line-2);
+}
+.role-root .et-dot {
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.cat-created {
+  color: var(--cat-1);
+}
+.cat-submitted {
+  color: var(--cat-4);
+}
+.cat-decision {
+  color: var(--cat-5);
+}
+.cat-payment {
+  color: var(--cat-2);
+}
+.cat-progress {
+  color: var(--cat-3);
+}
+.cat-removed {
+  color: var(--cat-6);
+}
+.cat-modified,
+.cat-activity,
+.cat-scheduled,
+.cat-other {
+  color: var(--fg-3);
+}
+.et-body-c {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 4px;
+}
+.et-ttl {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-6);
+  font-weight: 500;
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.role-parent .et-ttl,
+.role-linked .et-ttl {
+  color: var(--fg-2);
+  font-weight: 450;
+}
+.et-same {
+  font: var(--fs-2) var(--mono);
+  color: var(--fg-4);
+}
+.et-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.et-src {
+  font-size: var(--fs-2);
+  color: var(--fg-2);
+}
+.et-rel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.et-rel svg {
+  flex: none;
+  color: var(--fg-4);
+}
+.et-pv {
+  font-size: var(--fs-2);
+  color: var(--fg-2);
+  padding: 0 5px;
+  border-radius: var(--r-1);
+  background: var(--tag-bg);
+}
+.et-meta .tag {
+  font-size: var(--fs-2);
+}
+.et-col {
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+  padding-left: 10px;
+}
+.et-grp .et-ttl {
+  color: var(--fg-2);
+}
+.et-grp.open {
+  background: var(--bg-1);
+}
+
+/* Side panel ---------------------------------------------------------------------- */
+.et-side {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-1);
+  border-left: 1px solid var(--line-2);
+}
+.et-side-tabs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 8px 12px 8px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.et-side-tabs .seg button[disabled] {
+  opacity: 0.4;
+}
+.et-warn-ico {
+  color: var(--warn);
+}
+.et-side-close {
+  display: none;
+}
+.et-panel {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 28px;
+}
+.et-p-kicker {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 16px 18px 0;
+  font-size: var(--fs-3);
+  color: var(--fg-3);
+}
+.et-badge {
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-2);
+  line-height: 16px;
+  background: var(--tag-bg);
+  color: var(--fg-2);
+}
+.et-p-title {
+  margin: 6px 18px 2px;
+  font: 600 var(--fs-7)/1.3 var(--sans);
+  color: var(--fg);
+}
+.et-p-when {
+  padding: 0 18px;
+  font-size: var(--fs-5);
+  color: var(--fg-2);
+}
+.et-p-when b {
+  font-weight: 550;
+  color: var(--fg);
+}
+.et-zone {
+  font: var(--fs-2) var(--mono);
+  color: var(--fg-3);
+}
+.et-p-sec {
+  padding: 14px 18px 2px;
+}
+.et-p-sec > .label {
+  display: block;
+  margin-bottom: 7px;
+}
+.et-p-sec > .label.warn {
+  color: var(--warn);
+}
+.et-p-sec > .label .dim {
+  letter-spacing: 0;
+  margin-left: 4px;
+}
+.et-p-text {
+  margin: 0 0 7px;
+  font-size: var(--fs-5);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+.et-p-note {
+  margin: 6px 0 0;
+  font-size: var(--fs-3);
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+.et-p-note code,
+.et-notes code {
+  font: var(--fs-2) var(--mono);
+  margin: 0 3px;
+}
+.et-raw {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.et-raw:hover {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.et-rec {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.et-rec-id {
+  color: var(--fg);
+}
+.et-rec-t {
+  font-size: var(--fs-5);
+  color: var(--fg-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-ctx {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 4px;
+}
+.et-ctx > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-4);
+}
+.et-ctx dt {
+  color: var(--fg-3);
+  font-size: var(--fs-3);
+}
+.et-ctx dd {
+  margin: 0;
+  color: var(--fg);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-others {
+  margin-top: 10px;
+  display: grid;
+  gap: 1px;
+}
+.et-other {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  margin: 0 -6px;
+  border-radius: var(--r);
+  font-size: var(--fs-4);
+  text-align: left;
+}
+.et-other:hover {
+  background: var(--bg-3);
+}
+.et-other .mono {
+  font-size: var(--fs-3);
+  color: var(--fg-2);
+}
+.et-open {
+  margin-top: 12px;
+}
+
+/* Relationship path: stops on a rail, each join written out between them */
+.et-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.et-hop-wrap {
+  position: relative;
+  padding-left: 14px;
+}
+.et-hop-wrap::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-3);
+}
+.et-hop-wrap.first::before {
+  top: 14px;
+}
+.et-hop-wrap:last-child::before {
+  bottom: calc(100% - 26px);
+}
+.et-stop {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: var(--r);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-align: left;
+}
+.et-stop::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 11px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bg-1);
+  box-shadow: inset 0 0 0 1.5px var(--line-3);
+}
+.et-stop.role-root::before {
+  background: var(--accent);
+  box-shadow: none;
+}
+.et-stop:hover {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.et-stop .mono {
+  flex: none;
+  font-size: var(--fs-3);
+  color: var(--fg);
+}
+.et-stop-t {
+  min-width: 0;
+  font-size: var(--fs-4);
+  color: var(--fg-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.et-stop-go {
+  margin-left: auto;
+  flex: none;
+  align-self: center;
+  color: var(--fg-4);
+}
+.et-stop:hover .et-stop-go {
+  color: var(--accent-text);
+}
+.et-hop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  padding: 5px 8px;
+  font-size: var(--fs-2);
+  color: var(--fg-3);
+}
+.et-eq {
+  color: var(--accent-text);
+}
+.et-path-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 10px;
+}
+.et-path-text code {
+  flex: 1;
+  min-width: 0;
+  font: var(--fs-3)/1.5 var(--mono);
+  color: var(--fg-2);
+  overflow-wrap: anywhere;
+}
+
+/* Coverage panel */
+.et-honesty {
+  margin: 12px 12px 0;
+  padding: 12px 14px 6px;
+  border-radius: var(--r-2);
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.et-gaps,
+.et-notes {
+  margin: 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 4px;
+  font-size: var(--fs-4);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.et-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1px;
+}
+.et-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--row-line);
+}
+.et-step-l {
+  font-size: var(--fs-3);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+.et-step-r {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: var(--fs-2);
+  white-space: nowrap;
+}
+.et-step-x {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  font-size: var(--fs-3);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+.et-step-x .btn {
+  height: 22px;
+}
+.et-st {
+  font-weight: 550;
+  color: var(--fg-3);
+}
+.et-st.done {
+  color: var(--good);
+}
+.et-st.capped,
+.et-st.timeout,
+.et-st.cancelled,
+.et-st.budget {
+  color: var(--warn);
+}
+.et-st.denied,
+.et-st.failed {
+  color: var(--bad);
+}
+.et-st.running {
+  color: var(--accent-text);
+}
+
+/* Empty / idle */
+.et-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.et-empty-in {
+  max-width: 440px;
+  text-align: center;
+}
+.et-empty-ico {
+  color: var(--accent-text);
+}
+.et-empty h2 {
+  margin: 8px 0 6px;
+  font: 600 var(--fs-8)/1.3 var(--sans);
+}
+.et-empty p {
+  margin: 0 0 16px;
+  font-size: var(--fs-5);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+
+/* Compact windows: the panel becomes a sheet over the list, opened by picking an event or Details. */
+@container et (max-width: 880px) {
+  .et-head {
+    gap: 16px;
+    padding: 10px 16px 9px;
+  }
+  .et-kicker {
+    display: none;
+  }
+  .et-title {
+    margin-top: 0;
+    font-size: var(--fs-8);
+  }
+  .et-stats {
+    gap: 14px;
+  }
+  .et-stats dd {
+    font-size: var(--fs-6);
+  }
+  .et-range dd {
+    font-size: var(--fs-4);
+  }
+  .et-cats {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+  .et-cats::-webkit-scrollbar {
+    display: none;
+  }
+  .et-chip {
+    flex: none;
+  }
+  .et-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .et-side {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(380px, 92%);
+    z-index: 4;
+    box-shadow: var(--shadow-pop);
+    display: none;
+  }
+  .et-body.panel .et-side {
+    display: flex;
+    animation: ins-in 0.16s var(--ease);
+  }
+  .et-side-close {
+    display: inline-flex;
+  }
+  .et-fl-row {
+    margin-left: 0;
+  }
+  .et-col {
+    display: none;
+  }
+  .et-honest {
+    display: none;
+  }
+}
+/* Short windows: the summary keeps to one line until asked, so the timeline keeps most of the height. */
+@media (max-height: 820px) {
+  .et-sum-p:not(.full) {
+    -webkit-line-clamp: 1;
+  }
+  .et-head {
+    padding-top: 10px;
+    padding-bottom: 9px;
+  }
+  .et-sum {
+    padding-top: 6px;
+  }
+}
+@container et (max-width: 620px) {
+  .et-stats {
+    gap: 14px;
+  }
+  .et-range {
+    display: none !important;
+  }
+  .et-cats {
+    display: none;
+  }
+}

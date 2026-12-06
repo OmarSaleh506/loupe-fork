@@ -1,0 +1,435 @@
+/* Explore column: a narrow pane beside the grid. One accent (the theme's), hairlines, mono numbers. */
+.xp {
+  flex: none;
+  width: clamp(280px, 26vw, 360px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bg-1);
+  border-left: 1px solid var(--line-2);
+  animation: ins-in 0.18s var(--ease);
+}
+.xp .trunc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xp-head {
+  flex: none;
+  padding: 12px 14px 10px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.xp-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+/* The name wins the room; a long type (an enum's whole list) gives way. */
+.xp-name {
+  flex: none;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-6);
+  font-weight: 600;
+  color: var(--fg);
+}
+.xp-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+.xp-spin {
+  flex: none;
+  color: var(--fg-3);
+}
+.xp-x {
+  margin-left: auto;
+  flex: none;
+  color: var(--fg-3);
+}
+.xp-scope {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  font-size: var(--fs-3);
+  color: var(--fg-2);
+}
+.xp-scope b {
+  font-weight: 600;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+.xp-scope .grow {
+  flex: 1;
+}
+.xp-scope-t,
+.xp-scope .link {
+  white-space: nowrap;
+}
+.xp-scope-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xp-scope .link[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.xp-note {
+  margin: 5px 0 0;
+  font-size: var(--fs-2);
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+/* Production: a full read is asked for twice, in place, never as a modal over the data. */
+.xp-confirm {
+  margin-top: 10px;
+  padding: 10px 12px 12px;
+  border-radius: var(--r-2);
+  background: var(--warn-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 35%, transparent);
+  font-size: var(--fs-3);
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+.xp-confirm b {
+  display: block;
+  font-weight: 600;
+  color: var(--fg);
+}
+.xp-confirm p {
+  margin: 5px 0 0;
+}
+.xp-confirm-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+}
+.btn.primary.xp-go {
+  background: var(--warn);
+  color: var(--warn-fg);
+}
+.xp-badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--r-1);
+  font: 600 var(--fs-1)/15px var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.xp-badge.sample {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.xp-badge.exact {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+}
+/* SQL results: worked out from the rows in memory, neither a server sample nor an exact read of a table. */
+.xp-badge.loaded {
+  background: var(--bg-3);
+  color: var(--fg-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+
+.xp-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding-bottom: 14px;
+  transition: opacity 0.15s;
+}
+.xp-body.busy {
+  opacity: 0.55;
+}
+.xp-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  font-size: var(--fs-4);
+  line-height: 1.5;
+  color: var(--fg-3);
+}
+.xp-msg.bad b {
+  color: var(--bad);
+  font-weight: 550;
+}
+
+/* Facts: small label over a number */
+/* Hairlines drawn by each cell (right and bottom), clipped at the frame: a short last row leaves no grey hole. */
+.xp-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 12px 16px 2px;
+  border-radius: var(--r-2);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.xp-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 10px 8px;
+  box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line);
+}
+.xp-fl {
+  font: 550 var(--fs-1)/1 var(--sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-4);
+}
+.xp-fv {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+  font: 500 var(--fs-5)/1.25 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.xp-fv .dim {
+  font: var(--fs-2) var(--sans);
+}
+
+/* Sections */
+.xp-sec {
+  padding: 14px 16px 2px;
+}
+.xp-h {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 8px;
+  font: 600 var(--fs-3)/1 var(--sans);
+  color: var(--fg-2);
+}
+.xp-hn {
+  font: 500 var(--fs-2)/1 var(--mono);
+  color: var(--fg-4);
+}
+
+/* Histogram: the column's own bars, larger; each bucket a filter */
+.xp-hist {
+  height: 72px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--line-2);
+}
+.xp-hist button {
+  flex: 1;
+  min-width: 2px;
+  padding: 0;
+  border-radius: var(--r-1) var(--r-1) 0 0;
+  background: var(--hist);
+  transition: background 0.1s;
+}
+.xp-hist button:hover,
+.xp-hist button:focus-visible {
+  background: var(--accent);
+  outline: 0;
+}
+.xp-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 5px;
+  font-size: var(--fs-2);
+  color: var(--fg-4);
+}
+
+/* Spread: whisker, box, median */
+.xp-box {
+  position: relative;
+  height: 16px;
+  margin: 2px 0 6px;
+}
+.xp-whisker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7.5px;
+  height: 1px;
+  background: var(--line-3);
+}
+.xp-iqr {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: var(--r-1);
+  background: var(--accent-bg);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.xp-med {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: var(--r-1);
+  background: var(--accent-mark);
+}
+.xp-quart {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-2);
+  color: var(--fg-2);
+}
+.xp-quart em {
+  font: normal var(--fs-1) var(--sans);
+  color: var(--fg-4);
+}
+.xp-out {
+  display: block;
+  margin-top: 8px;
+  padding: 0;
+  font-size: var(--fs-3);
+  color: var(--fg-2);
+  text-align: left;
+}
+button.xp-out:hover {
+  color: var(--accent-text);
+}
+.xp-out b {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+.xp-out.none {
+  color: var(--fg-4);
+}
+
+/* Value rows: label, bar, count, share */
+.xp-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -6px;
+}
+.xp-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 48px 38px;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: var(--r);
+  font-size: var(--fs-4);
+  color: var(--fg-2);
+  text-align: left;
+}
+.xp-row:hover:not(.static) {
+  background: var(--accent-bg);
+  color: var(--fg);
+}
+.xp-row.static {
+  cursor: default;
+}
+.xp-rl {
+  display: flex;
+  min-width: 0;
+}
+.xp-bar {
+  height: 6px;
+  border-radius: var(--r-1);
+  background: var(--bg-3);
+  overflow: hidden;
+}
+.xp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-1);
+  background: var(--hist);
+}
+.xp-row:hover:not(.static) .xp-bar i {
+  background: var(--accent);
+}
+.xp-rn,
+.xp-rp {
+  font-size: var(--fs-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.xp-rp {
+  color: var(--fg-4);
+}
+
+/* Steps: the exploration's own filter history */
+.xp-steps {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.xp-steps-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: var(--fs-2);
+}
+.xp-step {
+  max-width: 100%;
+  padding: 2px 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: var(--r-pill);
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.xp-steps-acts {
+  display: flex;
+  gap: 6px;
+}
+
+/* First load */
+.xp-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+.xp-skel i {
+  height: 44px;
+  border-radius: var(--r-2);
+  background: linear-gradient(90deg, var(--bg-2), var(--bg-3), var(--bg-2));
+  background-size: 200% 100%;
+  animation: xp-shimmer 1.4s linear infinite;
+}
+@keyframes xp-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.xp-skel i:nth-child(2) {
+  height: 72px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xp-skel i {
+    animation: none;
+  }
+}
+
+/* The explored column's header in the grid */
+.gh.exploring {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}

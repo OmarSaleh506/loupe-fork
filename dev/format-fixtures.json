@@ -1,0 +1,1093 @@
+{
+  "cases": [
+    {
+      "name": "plain",
+      "columns": [
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "name",
+          "category": "text"
+        },
+        {
+          "name": "active",
+          "category": "bool"
+        },
+        {
+          "name": "score",
+          "category": "num"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "Ada",
+          true,
+          9.5
+        ],
+        [
+          2,
+          "Grace",
+          false,
+          10
+        ],
+        [
+          3,
+          "Linus",
+          null,
+          null
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "id,name,active,score\n1,Ada,true,9.5\n2,Grace,false,10\n3,Linus,,\n",
+        "tsv": "id\tname\tactive\tscore\n1\tAda\ttrue\t9.5\n2\tGrace\tfalse\t10\n3\tLinus\t\t\n",
+        "json": "[\n  {\n    \"id\": 1,\n    \"name\": \"Ada\",\n    \"active\": true,\n    \"score\": 9.5\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Grace\",\n    \"active\": false,\n    \"score\": 10\n  },\n  {\n    \"id\": 3,\n    \"name\": \"Linus\",\n    \"active\": null,\n    \"score\": null\n  }\n]\n",
+        "jsonl": "{\"id\":1,\"name\":\"Ada\",\"active\":true,\"score\":9.5}\n{\"id\":2,\"name\":\"Grace\",\"active\":false,\"score\":10}\n{\"id\":3,\"name\":\"Linus\",\"active\":null,\"score\":null}\n"
+      }
+    },
+    {
+      "name": "no headers",
+      "columns": [
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "name",
+          "category": "text"
+        },
+        {
+          "name": "active",
+          "category": "bool"
+        },
+        {
+          "name": "score",
+          "category": "num"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "Ada",
+          true,
+          9.5
+        ],
+        [
+          2,
+          "Grace",
+          false,
+          10
+        ]
+      ],
+      "headers": false,
+      "expected": {
+        "csv": "1,Ada,true,9.5\n2,Grace,false,10\n",
+        "tsv": "1\tAda\ttrue\t9.5\n2\tGrace\tfalse\t10\n",
+        "json": "[\n  {\n    \"id\": 1,\n    \"name\": \"Ada\",\n    \"active\": true,\n    \"score\": 9.5\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Grace\",\n    \"active\": false,\n    \"score\": 10\n  }\n]\n",
+        "jsonl": "{\"id\":1,\"name\":\"Ada\",\"active\":true,\"score\":9.5}\n{\"id\":2,\"name\":\"Grace\",\"active\":false,\"score\":10}\n"
+      }
+    },
+    {
+      "name": "quotes and commas",
+      "columns": [
+        {
+          "name": "text",
+          "category": "text"
+        },
+        {
+          "name": "n",
+          "category": "int"
+        }
+      ],
+      "rows": [
+        [
+          "say \"hi\"",
+          1
+        ],
+        [
+          "a,b",
+          2
+        ],
+        [
+          "plain",
+          3
+        ],
+        [
+          "\"",
+          4
+        ],
+        [
+          "\"\"",
+          5
+        ],
+        [
+          "it's",
+          6
+        ],
+        [
+          "trailing quote\"",
+          7
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "text,n\n\"say \"\"hi\"\"\",1\n\"a,b\",2\nplain,3\n\"\"\"\",4\n\"\"\"\"\"\",5\nit's,6\n\"trailing quote\"\"\",7\n",
+        "tsv": "text\tn\n\"say \"\"hi\"\"\"\t1\n\"a,b\"\t2\nplain\t3\n\"\"\"\"\t4\n\"\"\"\"\"\"\t5\nit's\t6\n\"trailing quote\"\"\"\t7\n",
+        "json": "[\n  {\n    \"text\": \"say \\\"hi\\\"\",\n    \"n\": 1\n  },\n  {\n    \"text\": \"a,b\",\n    \"n\": 2\n  },\n  {\n    \"text\": \"plain\",\n    \"n\": 3\n  },\n  {\n    \"text\": \"\\\"\",\n    \"n\": 4\n  },\n  {\n    \"text\": \"\\\"\\\"\",\n    \"n\": 5\n  },\n  {\n    \"text\": \"it's\",\n    \"n\": 6\n  },\n  {\n    \"text\": \"trailing quote\\\"\",\n    \"n\": 7\n  }\n]\n",
+        "jsonl": "{\"text\":\"say \\\"hi\\\"\",\"n\":1}\n{\"text\":\"a,b\",\"n\":2}\n{\"text\":\"plain\",\"n\":3}\n{\"text\":\"\\\"\",\"n\":4}\n{\"text\":\"\\\"\\\"\",\"n\":5}\n{\"text\":\"it's\",\"n\":6}\n{\"text\":\"trailing quote\\\"\",\"n\":7}\n"
+      }
+    },
+    {
+      "name": "tabs and line breaks",
+      "columns": [
+        {
+          "name": "text",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          "a\tb"
+        ],
+        [
+          "line1\nline2"
+        ],
+        [
+          "cr\rlf"
+        ],
+        [
+          "crlf\r\nend"
+        ],
+        [
+          "\n"
+        ],
+        [
+          "tab at end\t"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "text\n\"a\tb\"\n\"line1\nline2\"\n\"cr\rlf\"\n\"crlf\r\nend\"\n\"\n\"\n\"tab at end\t\"\n",
+        "tsv": "text\n\"a\tb\"\n\"line1\nline2\"\n\"cr\rlf\"\n\"crlf\r\nend\"\n\"\n\"\n\"tab at end\t\"\n",
+        "json": "[\n  {\n    \"text\": \"a\\tb\"\n  },\n  {\n    \"text\": \"line1\\nline2\"\n  },\n  {\n    \"text\": \"cr\\rlf\"\n  },\n  {\n    \"text\": \"crlf\\r\\nend\"\n  },\n  {\n    \"text\": \"\\n\"\n  },\n  {\n    \"text\": \"tab at end\\t\"\n  }\n]\n",
+        "jsonl": "{\"text\":\"a\\tb\"}\n{\"text\":\"line1\\nline2\"}\n{\"text\":\"cr\\rlf\"}\n{\"text\":\"crlf\\r\\nend\"}\n{\"text\":\"\\n\"}\n{\"text\":\"tab at end\\t\"}\n"
+      }
+    },
+    {
+      "name": "unicode",
+      "columns": [
+        {
+          "name": "lang",
+          "category": "text"
+        },
+        {
+          "name": "text",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          "Arabic",
+          "مرحبا بالعالم"
+        ],
+        [
+          "Arabic with comma",
+          "مرحبا، بالعالم"
+        ],
+        [
+          "Chinese",
+          "你好，世界"
+        ],
+        [
+          "Japanese",
+          "日本語のテキスト"
+        ],
+        [
+          "Korean",
+          "안녕하세요"
+        ],
+        [
+          "Accents",
+          "café déjà vu"
+        ],
+        [
+          "Mixed",
+          "ID-٣٤٥ 東京"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "lang,text\nArabic,مرحبا بالعالم\nArabic with comma,مرحبا، بالعالم\nChinese,你好，世界\nJapanese,日本語のテキスト\nKorean,안녕하세요\nAccents,café déjà vu\nMixed,ID-٣٤٥ 東京\n",
+        "tsv": "lang\ttext\nArabic\tمرحبا بالعالم\nArabic with comma\tمرحبا، بالعالم\nChinese\t你好，世界\nJapanese\t日本語のテキスト\nKorean\t안녕하세요\nAccents\tcafé déjà vu\nMixed\tID-٣٤٥ 東京\n",
+        "json": "[\n  {\n    \"lang\": \"Arabic\",\n    \"text\": \"مرحبا بالعالم\"\n  },\n  {\n    \"lang\": \"Arabic with comma\",\n    \"text\": \"مرحبا، بالعالم\"\n  },\n  {\n    \"lang\": \"Chinese\",\n    \"text\": \"你好，世界\"\n  },\n  {\n    \"lang\": \"Japanese\",\n    \"text\": \"日本語のテキスト\"\n  },\n  {\n    \"lang\": \"Korean\",\n    \"text\": \"안녕하세요\"\n  },\n  {\n    \"lang\": \"Accents\",\n    \"text\": \"café déjà vu\"\n  },\n  {\n    \"lang\": \"Mixed\",\n    \"text\": \"ID-٣٤٥ 東京\"\n  }\n]\n",
+        "jsonl": "{\"lang\":\"Arabic\",\"text\":\"مرحبا بالعالم\"}\n{\"lang\":\"Arabic with comma\",\"text\":\"مرحبا، بالعالم\"}\n{\"lang\":\"Chinese\",\"text\":\"你好，世界\"}\n{\"lang\":\"Japanese\",\"text\":\"日本語のテキスト\"}\n{\"lang\":\"Korean\",\"text\":\"안녕하세요\"}\n{\"lang\":\"Accents\",\"text\":\"café déjà vu\"}\n{\"lang\":\"Mixed\",\"text\":\"ID-٣٤٥ 東京\"}\n"
+      }
+    },
+    {
+      "name": "edge whitespace",
+      "columns": [
+        {
+          "name": "text",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          " leading"
+        ],
+        [
+          "trailing "
+        ],
+        [
+          " both "
+        ],
+        [
+          "in ner"
+        ],
+        [
+          " nbsp first"
+        ],
+        [
+          "nbsp last "
+        ],
+        [
+          "　ideographic first"
+        ],
+        [
+          "next line"
+        ],
+        [
+          "﻿bom is not space"
+        ],
+        [
+          " em space last "
+        ],
+        [
+          "x y"
+        ],
+        [
+          "   "
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "text\n\" leading\"\n\"trailing \"\n\" both \"\nin ner\n\" nbsp first\"\n\"nbsp last \"\n\"　ideographic first\"\n\"next line\"\n﻿bom is not space\n\" em space last \"\nx y\n\"   \"\n",
+        "tsv": "text\n\" leading\"\n\"trailing \"\n\" both \"\nin ner\n\" nbsp first\"\n\"nbsp last \"\n\"　ideographic first\"\n\"next line\"\n﻿bom is not space\n\" em space last \"\nx y\n\"   \"\n",
+        "json": "[\n  {\n    \"text\": \" leading\"\n  },\n  {\n    \"text\": \"trailing \"\n  },\n  {\n    \"text\": \" both \"\n  },\n  {\n    \"text\": \"in ner\"\n  },\n  {\n    \"text\": \" nbsp first\"\n  },\n  {\n    \"text\": \"nbsp last \"\n  },\n  {\n    \"text\": \"　ideographic first\"\n  },\n  {\n    \"text\": \"next line\"\n  },\n  {\n    \"text\": \"﻿bom is not space\"\n  },\n  {\n    \"text\": \" em space last \"\n  },\n  {\n    \"text\": \"x y\"\n  },\n  {\n    \"text\": \"   \"\n  }\n]\n",
+        "jsonl": "{\"text\":\" leading\"}\n{\"text\":\"trailing \"}\n{\"text\":\" both \"}\n{\"text\":\"in ner\"}\n{\"text\":\" nbsp first\"}\n{\"text\":\"nbsp last \"}\n{\"text\":\"　ideographic first\"}\n{\"text\":\"next line\"}\n{\"text\":\"﻿bom is not space\"}\n{\"text\":\" em space last \"}\n{\"text\":\"x y\"}\n{\"text\":\"   \"}\n"
+      }
+    },
+    {
+      "name": "null versus empty",
+      "columns": [
+        {
+          "name": "a",
+          "category": "text"
+        },
+        {
+          "name": "b",
+          "category": "text"
+        },
+        {
+          "name": "c",
+          "category": "int"
+        },
+        {
+          "name": "d",
+          "category": "json"
+        }
+      ],
+      "rows": [
+        [
+          null,
+          "",
+          null,
+          null
+        ],
+        [
+          "",
+          null,
+          0,
+          "\"\""
+        ],
+        [
+          " ",
+          "NULL",
+          1,
+          "\"null\""
+        ],
+        [
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "a,b,c,d\n,\"\",,\n\"\",,0,\"\"\n\" \",NULL,1,null\n,,,\n",
+        "tsv": "a\tb\tc\td\n\t\"\"\t\t\n\"\"\t\t0\t\"\"\n\" \"\tNULL\t1\tnull\n\t\t\t\n",
+        "json": "[\n  {\n    \"a\": null,\n    \"b\": \"\",\n    \"c\": null,\n    \"d\": null\n  },\n  {\n    \"a\": \"\",\n    \"b\": null,\n    \"c\": 0,\n    \"d\": \"\"\n  },\n  {\n    \"a\": \" \",\n    \"b\": \"NULL\",\n    \"c\": 1,\n    \"d\": \"null\"\n  },\n  {\n    \"a\": null,\n    \"b\": null,\n    \"c\": null,\n    \"d\": null\n  }\n]\n",
+        "jsonl": "{\"a\":null,\"b\":\"\",\"c\":null,\"d\":null}\n{\"a\":\"\",\"b\":null,\"c\":0,\"d\":\"\"}\n{\"a\":\" \",\"b\":\"NULL\",\"c\":1,\"d\":\"null\"}\n{\"a\":null,\"b\":null,\"c\":null,\"d\":null}\n"
+      }
+    },
+    {
+      "name": "booleans",
+      "columns": [
+        {
+          "name": "flag",
+          "category": "bool"
+        },
+        {
+          "name": "label",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          true,
+          "yes"
+        ],
+        [
+          false,
+          "no"
+        ],
+        [
+          null,
+          "unknown"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "flag,label\ntrue,yes\nfalse,no\n,unknown\n",
+        "tsv": "flag\tlabel\ntrue\tyes\nfalse\tno\n\tunknown\n",
+        "json": "[\n  {\n    \"flag\": true,\n    \"label\": \"yes\"\n  },\n  {\n    \"flag\": false,\n    \"label\": \"no\"\n  },\n  {\n    \"flag\": null,\n    \"label\": \"unknown\"\n  }\n]\n",
+        "jsonl": "{\"flag\":true,\"label\":\"yes\"}\n{\"flag\":false,\"label\":\"no\"}\n{\"flag\":null,\"label\":\"unknown\"}\n"
+      }
+    },
+    {
+      "name": "nested json",
+      "columns": [
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "doc",
+          "category": "json"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "{\"a\":1,\"b\":[1,2,{\"c\":null}],\"d\":{\"e\":\"x,y\"}}"
+        ],
+        [
+          2,
+          "[1,\"two\",[3,[4]]]"
+        ],
+        [
+          3,
+          "\"just a string\""
+        ],
+        [
+          4,
+          "1.5"
+        ],
+        [
+          5,
+          "true"
+        ],
+        [
+          6,
+          "{}"
+        ],
+        [
+          7,
+          "[]"
+        ],
+        [
+          8,
+          "{\"a\":[],\"b\":{}}"
+        ],
+        [
+          9,
+          "{\"newline\":\"a\\nb\",\"quote\":\"he said \\\"no\\\"\",\"slash\":\"a/b\",\"tab\":\"a\\tb\",\"unicode\":\"مرحبا\"}"
+        ],
+        [
+          10,
+          null
+        ],
+        [
+          11,
+          "[[],[[]],{}]"
+        ],
+        [
+          12,
+          "{\"k\":[{\"x\":1,\"y\":[true,false,null]}]}"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "id,doc\n1,\"{\"\"a\"\":1,\"\"b\"\":[1,2,{\"\"c\"\":null}],\"\"d\"\":{\"\"e\"\":\"\"x,y\"\"}}\"\n2,\"[1,\"\"two\"\",[3,[4]]]\"\n3,just a string\n4,1.5\n5,true\n6,{}\n7,[]\n8,\"{\"\"a\"\":[],\"\"b\"\":{}}\"\n9,\"{\"\"newline\"\":\"\"a\\nb\"\",\"\"quote\"\":\"\"he said \\\"\"no\\\"\"\"\",\"\"slash\"\":\"\"a/b\"\",\"\"tab\"\":\"\"a\\tb\"\",\"\"unicode\"\":\"\"مرحبا\"\"}\"\n10,\n11,\"[[],[[]],{}]\"\n12,\"{\"\"k\"\":[{\"\"x\"\":1,\"\"y\"\":[true,false,null]}]}\"\n",
+        "tsv": "id\tdoc\n1\t\"{\"\"a\"\":1,\"\"b\"\":[1,2,{\"\"c\"\":null}],\"\"d\"\":{\"\"e\"\":\"\"x,y\"\"}}\"\n2\t\"[1,\"\"two\"\",[3,[4]]]\"\n3\tjust a string\n4\t1.5\n5\ttrue\n6\t{}\n7\t[]\n8\t\"{\"\"a\"\":[],\"\"b\"\":{}}\"\n9\t\"{\"\"newline\"\":\"\"a\\nb\"\",\"\"quote\"\":\"\"he said \\\"\"no\\\"\"\"\",\"\"slash\"\":\"\"a/b\"\",\"\"tab\"\":\"\"a\\tb\"\",\"\"unicode\"\":\"\"مرحبا\"\"}\"\n10\t\n11\t\"[[],[[]],{}]\"\n12\t\"{\"\"k\"\":[{\"\"x\"\":1,\"\"y\"\":[true,false,null]}]}\"\n",
+        "json": "[\n  {\n    \"id\": 1,\n    \"doc\": {\n      \"a\": 1,\n      \"b\": [\n        1,\n        2,\n        {\n          \"c\": null\n        }\n      ],\n      \"d\": {\n        \"e\": \"x,y\"\n      }\n    }\n  },\n  {\n    \"id\": 2,\n    \"doc\": [\n      1,\n      \"two\",\n      [\n        3,\n        [\n          4\n        ]\n      ]\n    ]\n  },\n  {\n    \"id\": 3,\n    \"doc\": \"just a string\"\n  },\n  {\n    \"id\": 4,\n    \"doc\": 1.5\n  },\n  {\n    \"id\": 5,\n    \"doc\": true\n  },\n  {\n    \"id\": 6,\n    \"doc\": {}\n  },\n  {\n    \"id\": 7,\n    \"doc\": []\n  },\n  {\n    \"id\": 8,\n    \"doc\": {\n      \"a\": [],\n      \"b\": {}\n    }\n  },\n  {\n    \"id\": 9,\n    \"doc\": {\n      \"newline\": \"a\\nb\",\n      \"quote\": \"he said \\\"no\\\"\",\n      \"slash\": \"a/b\",\n      \"tab\": \"a\\tb\",\n      \"unicode\": \"مرحبا\"\n    }\n  },\n  {\n    \"id\": 10,\n    \"doc\": null\n  },\n  {\n    \"id\": 11,\n    \"doc\": [\n      [],\n      [\n        []\n      ],\n      {}\n    ]\n  },\n  {\n    \"id\": 12,\n    \"doc\": {\n      \"k\": [\n        {\n          \"x\": 1,\n          \"y\": [\n            true,\n            false,\n            null\n          ]\n        }\n      ]\n    }\n  }\n]\n",
+        "jsonl": "{\"id\":1,\"doc\":{\"a\":1,\"b\":[1,2,{\"c\":null}],\"d\":{\"e\":\"x,y\"}}}\n{\"id\":2,\"doc\":[1,\"two\",[3,[4]]]}\n{\"id\":3,\"doc\":\"just a string\"}\n{\"id\":4,\"doc\":1.5}\n{\"id\":5,\"doc\":true}\n{\"id\":6,\"doc\":{}}\n{\"id\":7,\"doc\":[]}\n{\"id\":8,\"doc\":{\"a\":[],\"b\":{}}}\n{\"id\":9,\"doc\":{\"newline\":\"a\\nb\",\"quote\":\"he said \\\"no\\\"\",\"slash\":\"a/b\",\"tab\":\"a\\tb\",\"unicode\":\"مرحبا\"}}\n{\"id\":10,\"doc\":null}\n{\"id\":11,\"doc\":[[],[[]],{}]}\n{\"id\":12,\"doc\":{\"k\":[{\"x\":1,\"y\":[true,false,null]}]}}\n"
+      }
+    },
+    {
+      "name": "arrays and other categories",
+      "columns": [
+        {
+          "name": "id",
+          "category": "uuid"
+        },
+        {
+          "name": "at",
+          "category": "time"
+        },
+        {
+          "name": "day",
+          "category": "date"
+        },
+        {
+          "name": "ip",
+          "category": "inet"
+        },
+        {
+          "name": "kind",
+          "category": "enum"
+        },
+        {
+          "name": "raw",
+          "category": "binary"
+        },
+        {
+          "name": "tags",
+          "category": "array"
+        },
+        {
+          "name": "prices",
+          "category": "array"
+        },
+        {
+          "name": "cost",
+          "category": "money"
+        }
+      ],
+      "rows": [
+        [
+          "3f2b8c1e-5d4a-4c7b-9a1e-0b6d2f8e7a10",
+          "2026-10-28 11:42:00.123456+00",
+          "2026-10-28",
+          "10.16.0.1",
+          "paid",
+          "\\x0102ff",
+          [
+            "a",
+            null,
+            "q\"x",
+            "c,d"
+          ],
+          [
+            "1.5",
+            "2",
+            null
+          ],
+          "$1,234.50"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          [],
+          [],
+          null
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "id,at,day,ip,kind,raw,tags,prices,cost\n3f2b8c1e-5d4a-4c7b-9a1e-0b6d2f8e7a10,2026-10-28 11:42:00.123456+00,2026-10-28,10.16.0.1,paid,\\x0102ff,\"[\"\"a\"\",null,\"\"q\\\"\"x\"\",\"\"c,d\"\"]\",\"[\"\"1.5\"\",\"\"2\"\",null]\",\"$1,234.50\"\n,,,,,,[],[],\n",
+        "tsv": "id\tat\tday\tip\tkind\traw\ttags\tprices\tcost\n3f2b8c1e-5d4a-4c7b-9a1e-0b6d2f8e7a10\t2026-10-28 11:42:00.123456+00\t2026-10-28\t10.16.0.1\tpaid\t\\x0102ff\t\"[\"\"a\"\",null,\"\"q\\\"\"x\"\",\"\"c,d\"\"]\"\t\"[\"\"1.5\"\",\"\"2\"\",null]\"\t\"$1,234.50\"\n\t\t\t\t\t\t[]\t[]\t\n",
+        "json": "[\n  {\n    \"id\": \"3f2b8c1e-5d4a-4c7b-9a1e-0b6d2f8e7a10\",\n    \"at\": \"2026-10-28 11:42:00.123456+00\",\n    \"day\": \"2026-10-28\",\n    \"ip\": \"10.16.0.1\",\n    \"kind\": \"paid\",\n    \"raw\": \"\\\\x0102ff\",\n    \"tags\": [\n      \"a\",\n      null,\n      \"q\\\"x\",\n      \"c,d\"\n    ],\n    \"prices\": [\n      \"1.5\",\n      \"2\",\n      null\n    ],\n    \"cost\": \"$1,234.50\"\n  },\n  {\n    \"id\": null,\n    \"at\": null,\n    \"day\": null,\n    \"ip\": null,\n    \"kind\": null,\n    \"raw\": null,\n    \"tags\": [],\n    \"prices\": [],\n    \"cost\": null\n  }\n]\n",
+        "jsonl": "{\"id\":\"3f2b8c1e-5d4a-4c7b-9a1e-0b6d2f8e7a10\",\"at\":\"2026-10-28 11:42:00.123456+00\",\"day\":\"2026-10-28\",\"ip\":\"10.16.0.1\",\"kind\":\"paid\",\"raw\":\"\\\\x0102ff\",\"tags\":[\"a\",null,\"q\\\"x\",\"c,d\"],\"prices\":[\"1.5\",\"2\",null],\"cost\":\"$1,234.50\"}\n{\"id\":null,\"at\":null,\"day\":null,\"ip\":null,\"kind\":null,\"raw\":null,\"tags\":[],\"prices\":[],\"cost\":null}\n"
+      }
+    },
+    {
+      "name": "exact numerics",
+      "columns": [
+        {
+          "name": "bigint",
+          "category": "int"
+        },
+        {
+          "name": "dec",
+          "category": "num"
+        },
+        {
+          "name": "txt",
+          "category": "text"
+        },
+        {
+          "name": "money",
+          "category": "money"
+        }
+      ],
+      "rows": [
+        [
+          "9007199254740993",
+          "12345678901234567890.123456789",
+          "123",
+          "$5.00"
+        ],
+        [
+          "-9007199254740993",
+          "-0.000000000000000001",
+          "1e5",
+          "1,5"
+        ],
+        [
+          "0",
+          "0",
+          "-0",
+          "0"
+        ],
+        [
+          "18446744073709551615",
+          "1.50",
+          "007",
+          "-"
+        ],
+        [
+          "123",
+          "NaN",
+          "9007199254740993",
+          "5"
+        ],
+        [
+          "-5",
+          "Infinity",
+          "+5",
+          "6"
+        ],
+        [
+          "+7",
+          "-Infinity",
+          ".5",
+          "7"
+        ],
+        [
+          "1e3",
+          "1E-9",
+          "1.",
+          "8"
+        ],
+        [
+          "00012",
+          "12e",
+          "1_000",
+          "9"
+        ],
+        [
+          "",
+          "1.5e+300",
+          "0x1F",
+          "10"
+        ],
+        [
+          "-",
+          "-1.25E+10",
+          "0.0",
+          "11"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "bigint,dec,txt,money\n9007199254740993,12345678901234567890.123456789,123,$5.00\n-9007199254740993,-0.000000000000000001,1e5,\"1,5\"\n0,0,-0,0\n18446744073709551615,1.50,007,-\n123,NaN,9007199254740993,5\n-5,Infinity,+5,6\n+7,-Infinity,.5,7\n1e3,1E-9,1.,8\n00012,12e,1_000,9\n\"\",1.5e+300,0x1F,10\n-,-1.25E+10,0.0,11\n",
+        "tsv": "bigint\tdec\ttxt\tmoney\n9007199254740993\t12345678901234567890.123456789\t123\t$5.00\n-9007199254740993\t-0.000000000000000001\t1e5\t\"1,5\"\n0\t0\t-0\t0\n18446744073709551615\t1.50\t007\t-\n123\tNaN\t9007199254740993\t5\n-5\tInfinity\t+5\t6\n+7\t-Infinity\t.5\t7\n1e3\t1E-9\t1.\t8\n00012\t12e\t1_000\t9\n\"\"\t1.5e+300\t0x1F\t10\n-\t-1.25E+10\t0.0\t11\n",
+        "json": "[\n  {\n    \"bigint\": 9007199254740993,\n    \"dec\": 12345678901234567890.123456789,\n    \"txt\": \"123\",\n    \"money\": \"$5.00\"\n  },\n  {\n    \"bigint\": -9007199254740993,\n    \"dec\": -0.000000000000000001,\n    \"txt\": \"1e5\",\n    \"money\": \"1,5\"\n  },\n  {\n    \"bigint\": 0,\n    \"dec\": 0,\n    \"txt\": \"-0\",\n    \"money\": \"0\"\n  },\n  {\n    \"bigint\": 18446744073709551615,\n    \"dec\": 1.50,\n    \"txt\": \"007\",\n    \"money\": \"-\"\n  },\n  {\n    \"bigint\": 123,\n    \"dec\": \"NaN\",\n    \"txt\": \"9007199254740993\",\n    \"money\": \"5\"\n  },\n  {\n    \"bigint\": -5,\n    \"dec\": \"Infinity\",\n    \"txt\": \"+5\",\n    \"money\": \"6\"\n  },\n  {\n    \"bigint\": \"+7\",\n    \"dec\": \"-Infinity\",\n    \"txt\": \".5\",\n    \"money\": \"7\"\n  },\n  {\n    \"bigint\": 1e3,\n    \"dec\": 1E-9,\n    \"txt\": \"1.\",\n    \"money\": \"8\"\n  },\n  {\n    \"bigint\": \"00012\",\n    \"dec\": \"12e\",\n    \"txt\": \"1_000\",\n    \"money\": \"9\"\n  },\n  {\n    \"bigint\": \"\",\n    \"dec\": 1.5e+300,\n    \"txt\": \"0x1F\",\n    \"money\": \"10\"\n  },\n  {\n    \"bigint\": \"-\",\n    \"dec\": -1.25E+10,\n    \"txt\": \"0.0\",\n    \"money\": \"11\"\n  }\n]\n",
+        "jsonl": "{\"bigint\":9007199254740993,\"dec\":12345678901234567890.123456789,\"txt\":\"123\",\"money\":\"$5.00\"}\n{\"bigint\":-9007199254740993,\"dec\":-0.000000000000000001,\"txt\":\"1e5\",\"money\":\"1,5\"}\n{\"bigint\":0,\"dec\":0,\"txt\":\"-0\",\"money\":\"0\"}\n{\"bigint\":18446744073709551615,\"dec\":1.50,\"txt\":\"007\",\"money\":\"-\"}\n{\"bigint\":123,\"dec\":\"NaN\",\"txt\":\"9007199254740993\",\"money\":\"5\"}\n{\"bigint\":-5,\"dec\":\"Infinity\",\"txt\":\"+5\",\"money\":\"6\"}\n{\"bigint\":\"+7\",\"dec\":\"-Infinity\",\"txt\":\".5\",\"money\":\"7\"}\n{\"bigint\":1e3,\"dec\":1E-9,\"txt\":\"1.\",\"money\":\"8\"}\n{\"bigint\":\"00012\",\"dec\":\"12e\",\"txt\":\"1_000\",\"money\":\"9\"}\n{\"bigint\":\"\",\"dec\":1.5e+300,\"txt\":\"0x1F\",\"money\":\"10\"}\n{\"bigint\":\"-\",\"dec\":-1.25E+10,\"txt\":\"0.0\",\"money\":\"11\"}\n"
+      }
+    },
+    {
+      "name": "numbers",
+      "columns": [
+        {
+          "name": "n",
+          "category": "num"
+        },
+        {
+          "name": "i",
+          "category": "int"
+        },
+        {
+          "name": "t",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          0.1,
+          1,
+          "a"
+        ],
+        [
+          1e+21,
+          9007199254740992,
+          "b"
+        ],
+        [
+          1.5e-7,
+          -42,
+          "c"
+        ],
+        [
+          100,
+          0,
+          "d"
+        ],
+        [
+          0.000001,
+          1000000,
+          "e"
+        ],
+        [
+          123456789012345680000,
+          123,
+          "f"
+        ],
+        [
+          -2.5,
+          -1,
+          "g"
+        ],
+        [
+          0,
+          5,
+          "h"
+        ],
+        [
+          1e-7,
+          6,
+          "i"
+        ],
+        [
+          5e-324,
+          7,
+          "j"
+        ],
+        [
+          1.7976931348623157e+308,
+          8,
+          "k"
+        ],
+        [
+          0.30000000000000004,
+          9,
+          "l"
+        ],
+        [
+          1e+300,
+          10,
+          "m"
+        ],
+        [
+          -1e-10,
+          11,
+          "n"
+        ],
+        [
+          4.35,
+          12,
+          "o"
+        ],
+        [
+          1000000000000000,
+          13,
+          "p"
+        ],
+        [
+          10000000000000000,
+          14,
+          "q"
+        ],
+        [
+          100000000000000000000,
+          15,
+          "r"
+        ],
+        [
+          123456789,
+          16,
+          "s"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "n,i,t\n0.1,1,a\n1e+21,9007199254740992,b\n1.5e-7,-42,c\n100,0,d\n0.000001,1000000,e\n123456789012345680000,123,f\n-2.5,-1,g\n0,5,h\n1e-7,6,i\n5e-324,7,j\n1.7976931348623157e+308,8,k\n0.30000000000000004,9,l\n1e+300,10,m\n-1e-10,11,n\n4.35,12,o\n1000000000000000,13,p\n10000000000000000,14,q\n100000000000000000000,15,r\n123456789,16,s\n",
+        "tsv": "n\ti\tt\n0.1\t1\ta\n1e+21\t9007199254740992\tb\n1.5e-7\t-42\tc\n100\t0\td\n0.000001\t1000000\te\n123456789012345680000\t123\tf\n-2.5\t-1\tg\n0\t5\th\n1e-7\t6\ti\n5e-324\t7\tj\n1.7976931348623157e+308\t8\tk\n0.30000000000000004\t9\tl\n1e+300\t10\tm\n-1e-10\t11\tn\n4.35\t12\to\n1000000000000000\t13\tp\n10000000000000000\t14\tq\n100000000000000000000\t15\tr\n123456789\t16\ts\n",
+        "json": "[\n  {\n    \"n\": 0.1,\n    \"i\": 1,\n    \"t\": \"a\"\n  },\n  {\n    \"n\": 1e+21,\n    \"i\": 9007199254740992,\n    \"t\": \"b\"\n  },\n  {\n    \"n\": 1.5e-7,\n    \"i\": -42,\n    \"t\": \"c\"\n  },\n  {\n    \"n\": 100,\n    \"i\": 0,\n    \"t\": \"d\"\n  },\n  {\n    \"n\": 0.000001,\n    \"i\": 1000000,\n    \"t\": \"e\"\n  },\n  {\n    \"n\": 123456789012345680000,\n    \"i\": 123,\n    \"t\": \"f\"\n  },\n  {\n    \"n\": -2.5,\n    \"i\": -1,\n    \"t\": \"g\"\n  },\n  {\n    \"n\": 0,\n    \"i\": 5,\n    \"t\": \"h\"\n  },\n  {\n    \"n\": 1e-7,\n    \"i\": 6,\n    \"t\": \"i\"\n  },\n  {\n    \"n\": 5e-324,\n    \"i\": 7,\n    \"t\": \"j\"\n  },\n  {\n    \"n\": 1.7976931348623157e+308,\n    \"i\": 8,\n    \"t\": \"k\"\n  },\n  {\n    \"n\": 0.30000000000000004,\n    \"i\": 9,\n    \"t\": \"l\"\n  },\n  {\n    \"n\": 1e+300,\n    \"i\": 10,\n    \"t\": \"m\"\n  },\n  {\n    \"n\": -1e-10,\n    \"i\": 11,\n    \"t\": \"n\"\n  },\n  {\n    \"n\": 4.35,\n    \"i\": 12,\n    \"t\": \"o\"\n  },\n  {\n    \"n\": 1000000000000000,\n    \"i\": 13,\n    \"t\": \"p\"\n  },\n  {\n    \"n\": 10000000000000000,\n    \"i\": 14,\n    \"t\": \"q\"\n  },\n  {\n    \"n\": 100000000000000000000,\n    \"i\": 15,\n    \"t\": \"r\"\n  },\n  {\n    \"n\": 123456789,\n    \"i\": 16,\n    \"t\": \"s\"\n  }\n]\n",
+        "jsonl": "{\"n\":0.1,\"i\":1,\"t\":\"a\"}\n{\"n\":1e+21,\"i\":9007199254740992,\"t\":\"b\"}\n{\"n\":1.5e-7,\"i\":-42,\"t\":\"c\"}\n{\"n\":100,\"i\":0,\"t\":\"d\"}\n{\"n\":0.000001,\"i\":1000000,\"t\":\"e\"}\n{\"n\":123456789012345680000,\"i\":123,\"t\":\"f\"}\n{\"n\":-2.5,\"i\":-1,\"t\":\"g\"}\n{\"n\":0,\"i\":5,\"t\":\"h\"}\n{\"n\":1e-7,\"i\":6,\"t\":\"i\"}\n{\"n\":5e-324,\"i\":7,\"t\":\"j\"}\n{\"n\":1.7976931348623157e+308,\"i\":8,\"t\":\"k\"}\n{\"n\":0.30000000000000004,\"i\":9,\"t\":\"l\"}\n{\"n\":1e+300,\"i\":10,\"t\":\"m\"}\n{\"n\":-1e-10,\"i\":11,\"t\":\"n\"}\n{\"n\":4.35,\"i\":12,\"t\":\"o\"}\n{\"n\":1000000000000000,\"i\":13,\"t\":\"p\"}\n{\"n\":10000000000000000,\"i\":14,\"t\":\"q\"}\n{\"n\":100000000000000000000,\"i\":15,\"t\":\"r\"}\n{\"n\":123456789,\"i\":16,\"t\":\"s\"}\n"
+      }
+    },
+    {
+      "name": "duplicate names",
+      "columns": [
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "name",
+          "category": "text"
+        },
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "name",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a",
+          2,
+          3,
+          "b"
+        ],
+        [
+          4,
+          "c",
+          5,
+          6,
+          "d"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "id,name,id,id,name\n1,a,2,3,b\n4,c,5,6,d\n",
+        "tsv": "id\tname\tid\tid\tname\n1\ta\t2\t3\tb\n4\tc\t5\t6\td\n",
+        "json": "[\n  {\n    \"id\": 1,\n    \"name\": \"a\",\n    \"id_2\": 2,\n    \"id_3\": 3,\n    \"name_2\": \"b\"\n  },\n  {\n    \"id\": 4,\n    \"name\": \"c\",\n    \"id_2\": 5,\n    \"id_3\": 6,\n    \"name_2\": \"d\"\n  }\n]\n",
+        "jsonl": "{\"id\":1,\"name\":\"a\",\"id_2\":2,\"id_3\":3,\"name_2\":\"b\"}\n{\"id\":4,\"name\":\"c\",\"id_2\":5,\"id_3\":6,\"name_2\":\"d\"}\n"
+      }
+    },
+    {
+      "name": "awkward headers",
+      "columns": [
+        {
+          "name": "a,b",
+          "category": "text"
+        },
+        {
+          "name": "say \"x\"",
+          "category": "text"
+        },
+        {
+          "name": " lead",
+          "category": "text"
+        },
+        {
+          "name": "",
+          "category": "text"
+        },
+        {
+          "name": "tab\there",
+          "category": "text"
+        },
+        {
+          "name": "x\ny",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "\"a,b\",\"say \"\"x\"\"\",\" lead\",\"\",\"tab\there\",\"x\ny\"\n1,2,3,4,5,6\n",
+        "tsv": "\"a,b\"\t\"say \"\"x\"\"\"\t\" lead\"\t\"\"\t\"tab\there\"\t\"x\ny\"\n1\t2\t3\t4\t5\t6\n",
+        "json": "[\n  {\n    \"a,b\": \"1\",\n    \"say \\\"x\\\"\": \"2\",\n    \" lead\": \"3\",\n    \"\": \"4\",\n    \"tab\\there\": \"5\",\n    \"x\\ny\": \"6\"\n  }\n]\n",
+        "jsonl": "{\"a,b\":\"1\",\"say \\\"x\\\"\":\"2\",\" lead\":\"3\",\"\":\"4\",\"tab\\there\":\"5\",\"x\\ny\":\"6\"}\n"
+      }
+    },
+    {
+      "name": "empty result",
+      "columns": [
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "name",
+          "category": "text"
+        },
+        {
+          "name": "active",
+          "category": "bool"
+        },
+        {
+          "name": "score",
+          "category": "num"
+        }
+      ],
+      "rows": [],
+      "headers": true,
+      "expected": {
+        "csv": "id,name,active,score\n",
+        "tsv": "id\tname\tactive\tscore\n",
+        "json": "[]\n",
+        "jsonl": ""
+      }
+    },
+    {
+      "name": "empty result without headers",
+      "columns": [
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "name",
+          "category": "text"
+        },
+        {
+          "name": "active",
+          "category": "bool"
+        },
+        {
+          "name": "score",
+          "category": "num"
+        }
+      ],
+      "rows": [],
+      "headers": false,
+      "expected": {
+        "csv": "",
+        "tsv": "",
+        "json": "[]\n",
+        "jsonl": ""
+      }
+    },
+    {
+      "name": "control characters",
+      "columns": [
+        {
+          "name": "text",
+          "category": "text"
+        }
+      ],
+      "rows": [
+        [
+          "\u0001start"
+        ],
+        [
+          "mid\u001fdle"
+        ],
+        [
+          "bell\u0007"
+        ],
+        [
+          "back\bspace"
+        ],
+        [
+          "form\ffeed"
+        ],
+        [
+          "delchar"
+        ],
+        [
+          "line sep para"
+        ],
+        [
+          "a \\ backslash"
+        ],
+        [
+          "\\n literal"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "text\n\u0001start\nmid\u001fdle\nbell\u0007\nback\bspace\nform\ffeed\ndelchar\nline sep para\na \\ backslash\n\\n literal\n",
+        "tsv": "text\n\u0001start\nmid\u001fdle\nbell\u0007\nback\bspace\nform\ffeed\ndelchar\nline sep para\na \\ backslash\n\\n literal\n",
+        "json": "[\n  {\n    \"text\": \"\\u0001start\"\n  },\n  {\n    \"text\": \"mid\\u001fdle\"\n  },\n  {\n    \"text\": \"bell\\u0007\"\n  },\n  {\n    \"text\": \"back\\bspace\"\n  },\n  {\n    \"text\": \"form\\ffeed\"\n  },\n  {\n    \"text\": \"delchar\"\n  },\n  {\n    \"text\": \"line sep para\"\n  },\n  {\n    \"text\": \"a \\\\ backslash\"\n  },\n  {\n    \"text\": \"\\\\n literal\"\n  }\n]\n",
+        "jsonl": "{\"text\":\"\\u0001start\"}\n{\"text\":\"mid\\u001fdle\"}\n{\"text\":\"bell\\u0007\"}\n{\"text\":\"back\\bspace\"}\n{\"text\":\"form\\ffeed\"}\n{\"text\":\"delchar\"}\n{\"text\":\"line sep para\"}\n{\"text\":\"a \\\\ backslash\"}\n{\"text\":\"\\\\n literal\"}\n"
+      }
+    },
+    {
+      "name": "integer-like keys in nested json",
+      "columns": [
+        {
+          "name": "doc",
+          "category": "json"
+        }
+      ],
+      "rows": [
+        [
+          "{\"1\":\"a\",\"2\":\"b\",\"10\":\"c\",\"x\":\"d\"}"
+        ],
+        [
+          "{\"0\":0,\"007\":1,\"a\":2,\"b\":3}"
+        ],
+        [
+          "{\"4294967294\":1,\"4294967295\":2,\"a\":3}"
+        ],
+        [
+          "{\"inner\":{\"2\":\"x\",\"11\":\"y\",\"z\":\"w\"}}"
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "doc\n\"{\"\"1\"\":\"\"a\"\",\"\"2\"\":\"\"b\"\",\"\"10\"\":\"\"c\"\",\"\"x\"\":\"\"d\"\"}\"\n\"{\"\"0\"\":0,\"\"007\"\":1,\"\"a\"\":2,\"\"b\"\":3}\"\n\"{\"\"4294967294\"\":1,\"\"4294967295\"\":2,\"\"a\"\":3}\"\n\"{\"\"inner\"\":{\"\"2\"\":\"\"x\"\",\"\"11\"\":\"\"y\"\",\"\"z\"\":\"\"w\"\"}}\"\n",
+        "tsv": "doc\n\"{\"\"1\"\":\"\"a\"\",\"\"2\"\":\"\"b\"\",\"\"10\"\":\"\"c\"\",\"\"x\"\":\"\"d\"\"}\"\n\"{\"\"0\"\":0,\"\"007\"\":1,\"\"a\"\":2,\"\"b\"\":3}\"\n\"{\"\"4294967294\"\":1,\"\"4294967295\"\":2,\"\"a\"\":3}\"\n\"{\"\"inner\"\":{\"\"2\"\":\"\"x\"\",\"\"11\"\":\"\"y\"\",\"\"z\"\":\"\"w\"\"}}\"\n",
+        "json": "[\n  {\n    \"doc\": {\n      \"1\": \"a\",\n      \"2\": \"b\",\n      \"10\": \"c\",\n      \"x\": \"d\"\n    }\n  },\n  {\n    \"doc\": {\n      \"0\": 0,\n      \"007\": 1,\n      \"a\": 2,\n      \"b\": 3\n    }\n  },\n  {\n    \"doc\": {\n      \"4294967294\": 1,\n      \"4294967295\": 2,\n      \"a\": 3\n    }\n  },\n  {\n    \"doc\": {\n      \"inner\": {\n        \"2\": \"x\",\n        \"11\": \"y\",\n        \"z\": \"w\"\n      }\n    }\n  }\n]\n",
+        "jsonl": "{\"doc\":{\"1\":\"a\",\"2\":\"b\",\"10\":\"c\",\"x\":\"d\"}}\n{\"doc\":{\"0\":0,\"007\":1,\"a\":2,\"b\":3}}\n{\"doc\":{\"4294967294\":1,\"4294967295\":2,\"a\":3}}\n{\"doc\":{\"inner\":{\"2\":\"x\",\"11\":\"y\",\"z\":\"w\"}}}\n"
+      }
+    },
+    {
+      "name": "wide row",
+      "columns": [
+        {
+          "name": "c1",
+          "category": "int"
+        },
+        {
+          "name": "c2",
+          "category": "text"
+        },
+        {
+          "name": "c3",
+          "category": "json"
+        },
+        {
+          "name": "c4",
+          "category": "int"
+        },
+        {
+          "name": "c5",
+          "category": "text"
+        },
+        {
+          "name": "c6",
+          "category": "json"
+        },
+        {
+          "name": "c7",
+          "category": "int"
+        },
+        {
+          "name": "c8",
+          "category": "text"
+        },
+        {
+          "name": "c9",
+          "category": "json"
+        },
+        {
+          "name": "c10",
+          "category": "int"
+        },
+        {
+          "name": "c11",
+          "category": "text"
+        },
+        {
+          "name": "c12",
+          "category": "json"
+        }
+      ],
+      "rows": [
+        [
+          1,
+          "a",
+          "{\"k\":1}",
+          2,
+          "b",
+          "[1]",
+          3,
+          "c,d",
+          null,
+          4,
+          "",
+          "{\"x\":[]}"
+        ],
+        [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      ],
+      "headers": true,
+      "expected": {
+        "csv": "c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11,c12\n1,a,\"{\"\"k\"\":1}\",2,b,[1],3,\"c,d\",,4,\"\",\"{\"\"x\"\":[]}\"\n,,,,,,,,,,,\n",
+        "tsv": "c1\tc2\tc3\tc4\tc5\tc6\tc7\tc8\tc9\tc10\tc11\tc12\n1\ta\t\"{\"\"k\"\":1}\"\t2\tb\t[1]\t3\t\"c,d\"\t\t4\t\"\"\t\"{\"\"x\"\":[]}\"\n\t\t\t\t\t\t\t\t\t\t\t\n",
+        "json": "[\n  {\n    \"c1\": 1,\n    \"c2\": \"a\",\n    \"c3\": {\n      \"k\": 1\n    },\n    \"c4\": 2,\n    \"c5\": \"b\",\n    \"c6\": [\n      1\n    ],\n    \"c7\": 3,\n    \"c8\": \"c,d\",\n    \"c9\": null,\n    \"c10\": 4,\n    \"c11\": \"\",\n    \"c12\": {\n      \"x\": []\n    }\n  },\n  {\n    \"c1\": null,\n    \"c2\": null,\n    \"c3\": null,\n    \"c4\": null,\n    \"c5\": null,\n    \"c6\": null,\n    \"c7\": null,\n    \"c8\": null,\n    \"c9\": null,\n    \"c10\": null,\n    \"c11\": null,\n    \"c12\": null\n  }\n]\n",
+        "jsonl": "{\"c1\":1,\"c2\":\"a\",\"c3\":{\"k\":1},\"c4\":2,\"c5\":\"b\",\"c6\":[1],\"c7\":3,\"c8\":\"c,d\",\"c9\":null,\"c10\":4,\"c11\":\"\",\"c12\":{\"x\":[]}}\n{\"c1\":null,\"c2\":null,\"c3\":null,\"c4\":null,\"c5\":null,\"c6\":null,\"c7\":null,\"c8\":null,\"c9\":null,\"c10\":null,\"c11\":null,\"c12\":null}\n"
+      }
+    },
+    {
+      "name": "exact json numbers",
+      "columns": [
+        {
+          "name": "id",
+          "category": "int"
+        },
+        {
+          "name": "doc",
+          "category": "json"
+        },
+        {
+          "name": "plain",
+          "category": "json"
+        }
+      ],
+      "headers": true,
+      "rows": [
+        [
+          1,
+          "{\"big\": 9007199254740993, \"dec\": 12345678901234567890.123456789, \"scale\": 1.50, \"tiny\": 0.000000000000000000001, \"neg\": -9223372036854775808, \"mixed\": [1, 2.5, 18446744073709551615, {\"k\": 3.14159265358979323846264338327950288}]}",
+          "12345678901234567890"
+        ],
+        [
+          2,
+          "{\"10\": 1, \"2\": 2, \"b\": {\"z\": 0.1, \"a\": 1e400}, \"a\": []}",
+          "1.0"
+        ]
+      ],
+      "expected": {
+        "csv": "id,doc,plain\n1,\"{\"\"big\"\":9007199254740993,\"\"dec\"\":12345678901234567890.123456789,\"\"scale\"\":1.50,\"\"tiny\"\":0.000000000000000000001,\"\"neg\"\":-9223372036854775808,\"\"mixed\"\":[1,2.5,18446744073709551615,{\"\"k\"\":3.14159265358979323846264338327950288}]}\",12345678901234567890\n2,\"{\"\"2\"\":2,\"\"10\"\":1,\"\"b\"\":{\"\"z\"\":0.1,\"\"a\"\":1e400},\"\"a\"\":[]}\",1.0\n",
+        "tsv": "id\tdoc\tplain\n1\t\"{\"\"big\"\":9007199254740993,\"\"dec\"\":12345678901234567890.123456789,\"\"scale\"\":1.50,\"\"tiny\"\":0.000000000000000000001,\"\"neg\"\":-9223372036854775808,\"\"mixed\"\":[1,2.5,18446744073709551615,{\"\"k\"\":3.14159265358979323846264338327950288}]}\"\t12345678901234567890\n2\t\"{\"\"2\"\":2,\"\"10\"\":1,\"\"b\"\":{\"\"z\"\":0.1,\"\"a\"\":1e400},\"\"a\"\":[]}\"\t1.0\n",
+        "json": "[\n  {\n    \"id\": 1,\n    \"doc\": {\n      \"big\": 9007199254740993,\n      \"dec\": 12345678901234567890.123456789,\n      \"scale\": 1.50,\n      \"tiny\": 0.000000000000000000001,\n      \"neg\": -9223372036854775808,\n      \"mixed\": [\n        1,\n        2.5,\n        18446744073709551615,\n        {\n          \"k\": 3.14159265358979323846264338327950288\n        }\n      ]\n    },\n    \"plain\": 12345678901234567890\n  },\n  {\n    \"id\": 2,\n    \"doc\": {\n      \"2\": 2,\n      \"10\": 1,\n      \"b\": {\n        \"z\": 0.1,\n        \"a\": 1e400\n      },\n      \"a\": []\n    },\n    \"plain\": 1.0\n  }\n]\n",
+        "jsonl": "{\"id\":1,\"doc\":{\"big\":9007199254740993,\"dec\":12345678901234567890.123456789,\"scale\":1.50,\"tiny\":0.000000000000000000001,\"neg\":-9223372036854775808,\"mixed\":[1,2.5,18446744073709551615,{\"k\":3.14159265358979323846264338327950288}]},\"plain\":12345678901234567890}\n{\"id\":2,\"doc\":{\"2\":2,\"10\":1,\"b\":{\"z\":0.1,\"a\":1e400},\"a\":[]},\"plain\":1.0}\n"
+      }
+    }
+  ]
+}
