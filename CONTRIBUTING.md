@@ -11,7 +11,7 @@ Thanks for helping. Bug reports, small fixes and focused features are all welcom
 
 ## Setting up
 
-Follow **Development** in the [README](README.md#development): `npm install`, the Docker dev databases, then
+Follow [Development](docs/development.md): `npm install`, the Docker dev databases, then
 `npm run tauri dev`. Debug builds keep their data apart from an installed Loupe and run only inside `dev/sandbox.sh`,
 so you can work on Loupe without touching your own connections or Keychain.
 

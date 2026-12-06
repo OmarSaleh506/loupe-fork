@@ -1,0 +1,31 @@
+# Security model
+
+What Loupe stores, where it keeps it, and what it enforces. To report a vulnerability, follow [SECURITY.md](../SECURITY.md).
+
+## What Loupe stores
+
+- **Passwords** live only in your login keychain, never in files, logs, history or AI Activity. Loupe MCP client secrets and Read & write grants are kept in the Keychain too.
+- **Connections, history and dashboards** live in `~/Library/Application Support/dev.loupe.prototype/`. Query history and AI Activity are separate SQLite files there.
+- **Debug builds** refuse to run outside `dev/sandbox.sh`, with their own home directory and keychain file, so development never opens your real connections or Keychain.
+
+## What Loupe enforces
+
+- **Reads run read-only on the server**: PostgreSQL sessions start with `default_transaction_read_only` and reads run in `BEGIN READ ONLY`; MySQL reads run in read-only transactions.
+- **Changes run on a connection of their own**, opened for them and closed after; shared connections only ever run reads. A change waits in a transaction for your Commit or Roll Back.
+- **Production asks first**: before a change runs and again before it commits; Run Script asks once, with **Confirm & Run**.
+- **Statements that would leave state behind** on a shared connection (session settings, session locks, prepared statements) are refused before they are sent, and a connection a stored function left changed is closed instead of reused. [How SQL runs](execution.md#shared-connections) lists exactly what is and is not detected.
+- **A write whose outcome is unknown** is reported as unknown, never as committed or rolled back, and Loupe offers no way to send it again.
+
+## Loupe MCP
+
+- Off until you turn it on; every connection starts **Disabled**.
+- **Read & write** asks for Touch ID or your account password and lasts until Loupe quits. On Production it also needs "Let coding agents write here" in the connection's settings.
+- Agents reach Loupe only while it is open, through a bridge that talks to a Unix socket in its Application Support folder (mode `0600`, your account only).
+- AI Activity records every operation with the values in its SQL and in server errors masked.
+- Run Script is never available to agents.
+
+These are guard rails, not a sandbox. A database function can still have side effects, so a database user that can only read is the strongest protection; Loupe cannot control what an agent does with a terminal or with credentials found elsewhere. See [Loupe MCP](mcp.md#what-agents-can-do) for exports and dashboards.
+
+## Releases
+
+Every release is signed with Developer ID, notarized by Apple and published with a `.sha256` file; see [Install](README.md#install) to check a download.

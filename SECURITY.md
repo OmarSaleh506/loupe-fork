@@ -41,6 +41,6 @@ The `rsa` and `libsqlite3-sys` fixes need SQLx 0.9, a larger upgrade planned as 
 ## Out of scope
 
 - What an agent does with a terminal or with credentials it finds elsewhere; database functions with side effects
-  called by a permitted read. The README calls these guard rails, not a sandbox.
+  called by a permitted read. The [security model](docs/security.md#loupe-mcp) calls these guard rails, not a sandbox.
 - Attacks that need administrator access to the Mac or an already compromised user account.
 - Vulnerabilities in a database server itself.
