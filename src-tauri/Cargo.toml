@@ -1,6 +1,6 @@
 [package]
 name = "loupe"
-version = "0.15.1"
+version = "0.15.2"
 description = "Loupe, a database browser"
 edition = "2021"
 license = "MIT"
@@ -28,7 +28,7 @@ keyring = { version = "3", features = ["apple-native"] }
 uuid = { version = "1", features = ["v4"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-clipboard-manager = "2"
-rmcp = { version = "3.8", default-features = false, features = ["server"] }
+rmcp = { version = "3.9", default-features = false, features = ["server"] }
 
 # Turns the system's text assistance off for the app before the webview exists (see src/menu.rs); asks the user to
 # authenticate before agents may write (src/mcp/auth.rs); reads the MCP grants without Keychain prompts (src/mcp).

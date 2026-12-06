@@ -80,6 +80,18 @@ export function plainRead(sql: string, engine: Engine): boolean {
   return words.length > 0 && READS.has(words[0]) && !words.some((w) => CHANGES.has(w));
 }
 
+/** The first word of `sql` past whitespace, comments and opening parentheses, lower case; null when anything else
+ *  comes first. Reads only up to that word, in one pass. */
+export function leadingWord(sql: string, engine: Engine): string | null {
+  let word: string | null = null;
+  eachToken(sql, engine, 0, (t) => {
+    if (t.k === "ws" || t.k === "cm" || (t.k === "p" && t.s === "(")) return false;
+    if (t.k === "word") word = t.s.toLowerCase();
+    return true;
+  });
+  return word;
+}
+
 /** UPDATE or DELETE with no WHERE, join or LIMIT at its top level: every row of the table. A join (`UPDATE a JOIN b ON …`,
  *  `UPDATE a, b`, `DELETE … USING`) changes only the rows it matches. */
 export function unbounded(sql: string, engine: Engine): boolean {

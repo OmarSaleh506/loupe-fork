@@ -1,0 +1,7 @@
+# The one Rust toolchain for local builds, CI and releases (scripts/release.sh builds the universal app, hence both
+# targets). rustup installs it on first use. Bump it in its own commit, so new compiler and Clippy lints land there.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["clippy"]
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin"]

@@ -2,7 +2,7 @@
 // statement's, semicolons inside strings, names, comments and bodies never cut, and unsafe boundaries are refused, not guessed.
 // Run: bun dev/statements-check.ts
 import assert from "node:assert/strict";
-import { pieceLabel, plainRead, script, unbounded } from "../src/sql/scope";
+import { leadingWord, pieceLabel, plainRead, script, unbounded } from "../src/sql/scope";
 
 const sqls = (text: string, engine: "postgres" | "mysql" = "postgres") => script(text, engine).map((p) => p.sql);
 const problems = (text: string, engine: "postgres" | "mysql" = "postgres") => script(text, engine).map((p) => !!p.problem);
@@ -86,6 +86,28 @@ for (const [sql, engine] of [
   ["use shop", "mysql"],
 ] as const)
   assert.equal(plainRead(sql, engine), false, sql);
+
+// The word Analyze judges a statement by (src/sql/scope.ts `leadingWord`): past comments and opening parentheses, with
+// each engine's comment rules (PostgreSQL nests block comments; only MySQL has `#`).
+for (const [sql, engine, want] of [
+  ["select 1", "mysql", "select"],
+  ["  -- why\n/* note */ ((WITH x as (select 1) select * from x))", "postgres", "with"],
+  ["/* a /* nested */ still */ values (1)", "postgres", "values"],
+  ["/* a /* nested */ select 1", "mysql", "select"],
+  ["/* a /* nested */ select 1", "postgres", null],
+  ["#c\nTABLE t", "mysql", "table"],
+  ["#c\nselect 1", "postgres", null],
+  ["; select 1", "mysql", null],
+  ["/* never closed select 1", "mysql", null],
+  ["", "mysql", null],
+] as const)
+  assert.equal(leadingWord(sql, engine), want, sql);
+// One pass whatever the text: the shapes that made the earlier pattern backtrack stay instant.
+for (const sql of ["/*".repeat(50_000), "-- x\n".repeat(50_000) + "(", " /**/".repeat(50_000) + "delete", "\t".repeat(100_000) + "/*"]) {
+  const t = performance.now();
+  leadingWord(sql, "mysql");
+  assert.ok(performance.now() - t < 250, `leadingWord took ${Math.round(performance.now() - t)} ms on ${sql.length} chars`);
+}
 
 // Which changes are announced as touching every row of their table (src/sql/scope.ts `unbounded`): a join, USING or
 // LIMIT limits the rows as much as a WHERE does.

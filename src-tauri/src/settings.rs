@@ -120,6 +120,9 @@ fn write(dir: &Path, all: &[ConnConfig]) -> Res<()> {
 // Credentials. A release build uses the user's Keychain through `keyring`, as it always has. A debug build reaches only
 // the sandbox's own keychain file, by path (devguard): never the search list, so never the installed Loupe's items.
 // Unit tests keep them in memory and touch no Keychain at all.
+// So debug and test builds still declare `keyring` wanted (Cargo's unused-dependency lint), without using it.
+#[cfg(any(debug_assertions, test))]
+use keyring as _;
 #[cfg(all(not(debug_assertions), not(test)))]
 fn entry(id: &str) -> Res<keyring::Entry> {
     keyring::Entry::new(SERVICE, id).map_err(|e| DbError::new("keychain", format!("Keychain unavailable: {e}")))

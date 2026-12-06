@@ -42,7 +42,7 @@ cp "$app/Contents/Resources/THIRD_PARTY_NOTICES.md" "$out/THIRD_PARTY_NOTICES-$v
 codesign --force --options runtime --timestamp --sign "$identity" "$app"
 
 zip="$out/Loupe-$version.zip"
-rm -f "$zip" "$zip.sha256"
+rm -f "$zip" "$zip.sha256" "$zip.commit"
 if [ "$profile" != none ]; then
   ditto -c -k --keepParent "$app" "$tmp/notarize.zip"
   xcrun notarytool submit "$tmp/notarize.zip" --keychain-profile "$profile" --wait --timeout 1h --output-format json > "$tmp/notary.json"
@@ -59,6 +59,8 @@ else
 fi
 ditto -c -k --keepParent "$app" "$zip"
 (cd "$out" && shasum -a 256 "$(basename "$zip")" > "$(basename "$zip").sha256")
+# The commit it was built from: publish.sh reuses a zip only for that commit.
+echo "$sha" > "$zip.commit"
 echo "$zip"
 cat "$zip.sha256"
 "$repo/scripts/verify.sh" "$zip"

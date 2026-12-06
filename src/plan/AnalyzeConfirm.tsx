@@ -3,15 +3,17 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Gauge, WarningCircle } from "@phosphor-icons/react";
-import type { ConnConfig } from "../data/api";
+import type { ConnConfig, Engine } from "../data/api";
+import { leadingWord } from "../sql/scope";
 import { EnvBadge } from "../ui/Env";
 
+const ANALYZABLE = new Set(["select", "with", "values", "table"]);
 /** A plain read at the top level: what Analyze accepts (the backend checks again, more thoroughly). */
-export const readsOnly = (sql: string) => /^\s*(?:(?:--[^\n]*\n|\/\*[\s\S]*?\*\/)\s*)*\(*\s*(select|with|values|table)\b/i.test(sql);
+export const readsOnly = (sql: string, engine: Engine) => ANALYZABLE.has(leadingWord(sql, engine) ?? "");
 
 export function AnalyzeConfirm({ conn, database, sql, timeoutMs, onRun, onClose }: { conn: ConnConfig; database: string; sql: string; timeoutMs: number; onRun: () => void; onClose: () => void }) {
   const cancel = useRef<HTMLButtonElement>(null);
-  const reads = readsOnly(sql);
+  const reads = readsOnly(sql, conn.engine);
   const prod = conn.environment === "production";
   useEffect(() => {
     cancel.current?.focus();

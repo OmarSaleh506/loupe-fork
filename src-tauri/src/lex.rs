@@ -1326,8 +1326,8 @@ impl P<'_> {
 fn top_level(p: &P, from: usize) -> Vec<usize> {
     let mut depth = 0usize;
     let mut out = vec![];
-    for k in from..p.t.len() {
-        match p.t[k].kind {
+    for (k, t) in p.t.iter().enumerate().skip(from) {
+        match t.kind {
             Kind::Open => depth += 1,
             Kind::Close => depth = depth.saturating_sub(1),
             _ if depth == 0 => out.push(k),

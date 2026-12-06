@@ -3,14 +3,18 @@
 #
 #   scripts/publish.sh v0.15.2 [notes.md]
 #
-# 1. Checks: the tag exists here and carries that version, the release does not exist yet (a published version is
-#    never replaced), and the cask already downloads from alidevs/loupe.
-# 2. Artifact: reuses release/Loupe-X.Y.Z.zip when it exists and scripts/verify.sh passes; otherwise builds it with
-#    scripts/release.sh (universal, Developer ID, hardened runtime, notarized, stapled, verified).
-# 3. alidevs/loupe: pushes main and the tag, then creates GitHub Release vX.Y.Z on that tag with the zip, its .sha256
-#    and the build's complete THIRD_PARTY_NOTICES, marked Latest. Downloads it back and verifies it again.
-# 4. alidevs/homebrew-tap: Casks/loupe.rb gets the version and sha256, committed and pushed.
-# 5. Homebrew: style, then audit --strict --online of the published cask.
+# 1. Checks: the tag exists here, carries that version and is main's head (main fast-forwards origin/main); the
+#    release does not exist yet (a published version is never replaced); the cask already downloads from alidevs/loupe;
+#    LOUPE_PRIVATE_TERMS is set (see RELEASING.md), so scripts/verify.sh never skips its private-terms check.
+# 2. Pushes main, so CI runs on the release commit while the artifact builds.
+# 3. Artifact: reuses release/Loupe-X.Y.Z.zip only when it was built from that commit (Loupe-X.Y.Z.zip.commit) and
+#    scripts/verify.sh passes; otherwise builds it with scripts/release.sh (universal, Developer ID, hardened runtime,
+#    notarized, stapled, verified).
+# 4. Waits for CI on that commit to pass, and only then pushes the tag (tags are immutable once pushed), creates GitHub
+#    Release vX.Y.Z on it with the zip, its .sha256 and the build's complete THIRD_PARTY_NOTICES, marked Latest, and
+#    downloads it back to verify it again.
+# 5. alidevs/homebrew-tap: Casks/loupe.rb gets the version and sha256, committed and pushed.
+# 6. Homebrew: style, then audit --strict --online of the published cask.
 #
 # Never force-pushes, never edits or replaces a published release.
 set -euo pipefail
@@ -30,10 +34,18 @@ gh api "repos/$owner/homebrew-tap/contents/Casks/loupe.rb" -H "Accept: applicati
   || { echo "the cask does not download from $owner/loupe yet" >&2; exit 1; }
 [ "$(git -C "$repo" show "$tag:src-tauri/tauri.conf.json" | jq -r .version)" = "$version" ] || { echo "$tag does not carry version $version" >&2; exit 1; }
 [ -z "$notes" ] || [ -f "$notes" ] || { echo "no notes file $notes" >&2; exit 1; }
+[ -n "${LOUPE_PRIVATE_TERMS:-}" ] || { echo "LOUPE_PRIVATE_TERMS is not set (RELEASING.md, one-time setup)" >&2; exit 1; }
+commit=$(git -C "$repo" rev-parse "$tag^{commit}")
+[ "$commit" = "$(git -C "$repo" rev-parse main)" ] || { echo "$tag is not main's head: tag the commit main ends at" >&2; exit 1; }
+git -C "$repo" fetch -q origin main
+git -C "$repo" merge-base --is-ancestor origin/main main || { echo "main does not fast-forward origin/main" >&2; exit 1; }
+
+say "alidevs/loupe: push main (CI runs while the artifact builds)"
+git -C "$repo" push origin main
 
 say "artifact"
-if [ -f "$zip" ] && "$repo/scripts/verify.sh" "$zip"; then
-  echo "using the verified $zip"
+if [ -f "$zip" ] && [ "$(cat "$zip.commit" 2>/dev/null)" = "$commit" ] && "$repo/scripts/verify.sh" "$zip"; then
+  echo "using the verified $zip, built from $commit"
 else
   "$repo/scripts/release.sh" "$tag"
 fi
@@ -41,8 +53,18 @@ fi
 sha=$(cut -d' ' -f1 "$zip.sha256")
 echo "Loupe-$version.zip sha256 $sha"
 
-say "alidevs/loupe: push main and $tag"
-git -C "$repo" push origin main
+say "CI on $commit"
+run=""
+for _ in $(seq 30); do
+  run=$(gh run list -R $owner/loupe --workflow ci.yml --commit "$commit" --event push --json databaseId -q '.[0].databaseId')
+  [ -n "$run" ] && break
+  sleep 10
+done
+[ -n "$run" ] || { echo "no CI run found for $commit" >&2; exit 1; }
+gh run watch "$run" -R $owner/loupe --exit-status --interval 30 >/dev/null \
+  || { echo "CI did not pass on $commit (gh run view $run -R $owner/loupe): $tag stays local; fix, re-tag, run again" >&2; exit 1; }
+
+say "alidevs/loupe: push $tag"
 git -C "$repo" push origin "refs/tags/$tag"
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/loupe-publish.XXXXXX")
