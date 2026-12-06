@@ -38,6 +38,9 @@ jobs:
           echo "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10  $RUNNER_TEMP/bun.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/bun-darwin-aarch64" >> "$GITHUB_PATH"
+      # pages-check and sidebar-check render components in WebKit: the browser build of the pinned playwright-core.
+      - name: Playwright WebKit
+        run: npx playwright-core install webkit
       - name: Frontend checks
         run: for f in dev/*-check.ts; do echo "== $f"; bun "$f"; done
       # rust-toolchain.toml pins the toolchain for local builds, CI and releases alike.
