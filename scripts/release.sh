@@ -26,7 +26,9 @@ cd "$work"
 version=$(jq -r .version src-tauri/tauri.conf.json)
 echo "Loupe $version from $sha, signed by $identity"
 
-npm ci --no-audit --no-fund
+# No package lifecycle scripts on the signing Mac: the build needs none (only fsevents, the dev server's file watcher,
+# has one), and a dependency's install script would otherwise run here with the keychain unlocked.
+npm ci --ignore-scripts --no-audit --no-fund
 export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct "$sha")
 # Keep build-machine paths (user name, checkout) out of the binary's panic locations.
 export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$work=/loupe"

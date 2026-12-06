@@ -113,7 +113,8 @@ pub fn data_dir(dir: PathBuf) -> Result<PathBuf, String> {
     Ok(dir)
 }
 
-#[cfg(test)]
+// `verify` exists only in debug builds (release builds have no sandbox to check), and so do its tests.
+#[cfg(all(test, debug_assertions))]
 mod tests {
     use super::verify;
     use std::path::Path;

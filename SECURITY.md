@@ -16,6 +16,19 @@ credit to you unless you prefer otherwise.
 
 Only the latest release receives security fixes. Update with `brew upgrade --cask loupe`.
 
+## Known dependency advisories
+
+Reviewed for 0.15.2 with `cargo audit` and `npm audit`. These remain, and none is reachable in Loupe:
+
+| Advisory | Crate | Why it does not affect Loupe |
+|---|---|---|
+| RUSTSEC-2023-0071 (Marvin attack) | `rsa` 0.9, via `sqlx-mysql` 0.8 | A timing attack on RSA private-key operations. MySQL authentication only encrypts the password with the server's public key; Loupe holds no RSA private key. |
+| RUSTSEC-2026-0459 (SQLite page cache) | `libsqlite3-sys` 0.30, via `sqlx-sqlite` 0.8 | Needs a crafted database and `-wal` file opened together. Loupe opens only its own History and AI Activity files in its Application Support folder; whoever can write there already controls the account. |
+| RUSTSEC-2024-0429 (unsound iterator) | `glib` 0.18, via Tauri's Linux GTK stack | Not compiled into the macOS app. |
+| RUSTSEC-2026-0543, RUSTSEC-2024-0370 (unmaintained) | `chrono`, `proc-macro-error` | Notices, not vulnerabilities; `proc-macro-error` is Linux-only. |
+
+The `rsa` and `libsqlite3-sys` fixes need SQLx 0.9, a larger upgrade planned as its own release.
+
 ## In scope
 
 - Reading or extracting saved passwords or Loupe MCP client secrets.

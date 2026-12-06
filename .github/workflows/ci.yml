@@ -1,4 +1,4 @@
-# Checks every push to main and every pull request: types, frontend build, Rust lints and unit tests.
+# Checks every push to main and every pull request: types, frontend build, the frontend checks in dev/, Rust lints and unit tests.
 # Live tests need the Docker dev databases and run locally (see CONTRIBUTING.md). No secrets: nothing here signs,
 # notarizes or publishes; releases are made by scripts/publish.sh on the maintainer's Mac.
 name: CI
@@ -27,8 +27,19 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
+      # Bun runs the frontend checks in dev/. A pinned release, downloaded from GitHub and checked against the SHA-256
+      # recorded here (from that release's SHASUMS256.txt, signed by Bun's release key F3DCC08A…7B22B59); no
+      # third-party action. Bump the version and the hash together.
+      - name: Bun 1.4.5
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bun.zip" https://github.com/oven-sh/bun/releases/download/bun-v1.4.5/bun-darwin-aarch64.zip
+          echo "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10  $RUNNER_TEMP/bun.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/bun.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/bun-darwin-aarch64" >> "$GITHUB_PATH"
+      - name: Frontend checks
+        run: for f in dev/*-check.ts; do echo "== $f"; bun "$f"; done
       # rust-toolchain.toml pins the toolchain for local builds, CI and releases alike.
       - name: Rust toolchain
         run: rustup toolchain install
