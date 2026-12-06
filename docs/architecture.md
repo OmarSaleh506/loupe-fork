@@ -16,4 +16,4 @@ dev/                 Docker dev databases, synthetic seeds and checks
 scripts/             release build, verification, notices, publishing
 ```
 
-Connections, history and dashboards live in `~/Library/Application Support/dev.loupe.prototype/`; passwords live only in your login keychain.
+Connections, history and dashboards live in `~/Library/Application Support/io.github.alidevs.loupe/`; passwords live only in your login keychain. `identity.rs` carries an earlier identity's data (`dev.loupe.prototype`, up to 0.15.3) across at launch, before anything else opens it; `helper/identity-migrate.swift` copies its Keychain items.

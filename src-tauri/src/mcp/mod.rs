@@ -295,6 +295,32 @@ fn adopted(file: &Policy) -> Grants {
     Grants { enabled: file.enabled, permissions: file.permissions.clone(), ..Default::default() }.capped()
 }
 
+/// After an upgrade the earlier identity's data is kept for going back (identity.rs). A client or permission revoked
+/// here is revoked in its mcp.json too, so going back to an earlier Loupe never brings it back; nothing there is ever
+/// widened.
+fn narrow_legacy(now: &Policy) {
+    if let Some(dir) = crate::identity::legacy_dir() {
+        narrow_file(&dir, now);
+    }
+}
+
+fn narrow_file(dir: &Path, now: &Policy) {
+    let Ok(text) = std::fs::read_to_string(file(dir)) else { return };
+    let Ok(mut old) = serde_json::from_str::<Policy>(&text) else { return };
+    let before = serde_json::to_value(&old).ok();
+    old.enabled &= now.enabled;
+    old.dashboards &= now.dashboards;
+    old.exports &= now.exports;
+    old.production_exports &= now.production_exports;
+    old.permissions = old.permissions.into_iter().map(|(id, p)| (id.clone(), narrower(p, now.permission(&id)))).filter(|(_, p)| *p != Permission::Off).collect();
+    old.clients.retain(|c| now.clients.iter().any(|n| n.id == c.id));
+    if serde_json::to_value(&old).ok() != before {
+        if let Err(e) = store(dir, &old) {
+            eprintln!("Loupe MCP: earlier version's {}", e.message);
+        }
+    }
+}
+
 pub fn label(kind: &str) -> &'static str {
     match kind {
         "claude-code" => "Claude Code",
@@ -437,6 +463,7 @@ impl Mcp {
         *self.grants.lock().unwrap() = Some(g);
         *self.notice.lock().unwrap() = None;
         store(&self.dir(), &next)?;
+        narrow_legacy(&next);
         drop(held);
         self.changed();
         Ok(next)
@@ -445,7 +472,9 @@ impl Mcp {
     /// Read the grants once at launch, with Keychain prompts suppressed. None stored yet (a policy from before
     /// grants): adopt the file's, never above Read-only. Anything else that fails (an item another program changed,
     /// which macOS would otherwise ask the user to approve; a broken value): nothing is granted until Settings saves.
-    fn load_grants(&self, dir: &Path) {
+    /// False when the earlier version's grants are still to be carried across (identity.rs): off for now, and the file
+    /// is left as it is, so they apply once they arrive.
+    fn load_grants(&self, dir: &Path) -> bool {
         self.keychain.store(true, std::sync::atomic::Ordering::SeqCst);
         let read = {
             let _quiet = security_framework::os::macos::keychain::SecKeychain::disable_user_interaction();
@@ -458,6 +487,14 @@ impl Mcp {
         };
         let g = match read {
             Ok(Some(s)) => serde_json::from_str::<Grants>(&s).map(Grants::capped).unwrap_or_else(|e| reset(&format!("the stored grants are unreadable ({e})"))),
+            // Grants an earlier Loupe stored that were not carried across (yet, as when the keychain was locked at
+            // launch): adopting the file could turn on what was turned off, and bringing the file down would lose them.
+            Ok(None) if !crate::identity::may_adopt_grants() => {
+                eprintln!("Loupe MCP: the earlier version's grants are not carried across yet; AI access stays off.");
+                *self.notice.lock().unwrap() = Some("AI access is off until Loupe can read the permissions it carried over from the earlier version (the keychain may have been locked). Open Loupe again with the keychain unlocked; if it stays off, turn it on here.".into());
+                *self.grants.lock().unwrap() = Some(Grants::default());
+                return false;
+            }
             Ok(None) => {
                 let g = adopted(&load(dir));
                 if let Err(e) = settings::write_password(GRANTS, &serde_json::to_string(&g).expect("grants serialize")) {
@@ -468,6 +505,7 @@ impl Mcp {
             Err(e) => reset(&e.message),
         };
         *self.grants.lock().unwrap() = Some(g);
+        true
     }
     pub fn socket(&self) -> PathBuf {
         server::socket_path(&self.dir())
@@ -478,10 +516,10 @@ impl Mcp {
         *self.dir.lock().unwrap() = dir.clone();
         // Exports past their time, and unfinished ones no export is writing any more (none runs yet), go at every launch.
         exec::sweep(&dir.join("exports"), true);
-        self.load_grants(&dir);
+        let settled = self.load_grants(&dir);
         // Read & write never survives a restart: the file is brought down to what agents now get, so it never shows
         // more than Settings and agents see. Only an existing, readable file is rewritten.
-        if let Ok(text) = std::fs::read_to_string(file(&dir)) {
+        if let (true, Ok(text)) = (settled, std::fs::read_to_string(file(&dir))) {
             if let Ok(on_disk) = serde_json::from_str::<Policy>(&text) {
                 let now = self.policy();
                 if on_disk.permissions != now.permissions || on_disk.enabled != now.enabled {
@@ -1041,6 +1079,33 @@ mod tests {
         let forged = forged.capped();
         assert_eq!(effective(p.clone(), &forged, &HashSet::new()).permission("w"), Permission::Read);
         assert_eq!(effective(p, &forged, &HashSet::from(["w".to_string()])).permission("w"), Permission::Write);
+    }
+
+    /// Going back to the earlier identity after revoking here never brings the client or permission back.
+    #[test]
+    fn revocations_reach_the_earlier_identity_and_nothing_widens_there() {
+        let dir = std::env::temp_dir().join(format!("loupe-mcp-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let client = |id: &str| Client { id: id.into(), kind: "omp".into(), created_at: 1 };
+        let mut old = Policy { enabled: true, dashboards: true, clients: vec![client("k1"), client("k2")], ..Policy::default() };
+        old.permissions.insert("a".into(), Permission::Read);
+        old.permissions.insert("b".into(), Permission::Read);
+        store(&dir, &old).unwrap();
+        // Here: k2 revoked, b turned off, c added, dashboards turned off, exports turned on.
+        let mut now = Policy { enabled: true, exports: true, clients: vec![client("k1"), client("k3")], ..Policy::default() };
+        now.permissions.insert("a".into(), Permission::Write);
+        now.permissions.insert("c".into(), Permission::Read);
+        narrow_file(&dir, &now);
+        let back = load(&dir);
+        assert_eq!(back.clients.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["k1"]);
+        assert_eq!(back.permissions, BTreeMap::from([("a".to_string(), Permission::Read)]));
+        assert!(back.enabled && !back.dashboards && !back.exports);
+        // AI access turned off here: off there too. No file there: none is created.
+        narrow_file(&dir, &Policy::default());
+        assert!(!load(&dir).enabled && load(&dir).clients.is_empty());
+        std::fs::remove_dir_all(&dir).unwrap();
+        narrow_file(&dir, &now);
+        assert!(!dir.exists());
     }
 
     #[test]

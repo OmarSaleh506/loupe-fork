@@ -7,7 +7,7 @@
 // The audit names the client from (3) and the launcher from (4), never from anything the agent says about itself.
 use super::{audit, label, now_ms, tools, AgentSession, Mcp};
 use crate::error::{DbError, Res};
-use crate::settings;
+use crate::{identity, settings};
 use rmcp::ServiceExt;
 use serde::{Deserialize, Serialize};
 use std::io::{BufRead, Read, Write};
@@ -17,9 +17,6 @@ use std::time::Duration;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{UnixListener, UnixStream};
 use tokio_util::sync::CancellationToken;
-
-/// Must match tauri.conf.json's identifier: the bridge finds the socket without Tauri.
-const IDENTIFIER: &str = "dev.loupe.prototype";
 
 pub fn socket_path(dir: &Path) -> PathBuf {
     dir.join("mcp.sock")
@@ -220,9 +217,11 @@ pub fn bridge(args: &[String]) -> i32 {
         return fail("usage: loupe mcp --client <id> (Loupe → Settings → AI Access writes this for you)");
     };
     let Some(home) = std::env::var_os("HOME") else { return fail("HOME is not set.") };
-    let path = socket_path(&PathBuf::from(home).join("Library/Application Support").join(IDENTIFIER));
+    let home = PathBuf::from(home);
+    let path = socket_path(&home.join("Library/Application Support").join(identity::ID));
     let secret = match settings::read_password(&secret_account(&client)) {
         Ok(Some(s)) => s,
+        Ok(None) if identity::unfinished(&home) => return fail("Loupe has been updated and has not finished moving your settings yet. Open Loupe (quit the earlier version if it is still open), then try again."),
         Ok(None) => return fail("this client is not set up in Loupe, or was revoked. Set it up in Loupe → Settings → AI Access."),
         Err(e) => return fail(&e.message),
     };

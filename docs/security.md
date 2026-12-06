@@ -5,7 +5,8 @@ What Loupe stores, where it keeps it, and what it enforces. To report a vulnerab
 ## What Loupe stores
 
 - **Passwords** live only in your login keychain, never in files, logs, history or AI Activity. Loupe MCP client secrets and Read & write grants are kept in the Keychain too.
-- **Connections, history and dashboards** live in `~/Library/Application Support/dev.loupe.prototype/`. Query history and AI Activity are separate SQLite files there.
+- **Connections, history and dashboards** live in `~/Library/Application Support/io.github.alidevs.loupe/`. Query history and AI Activity are separate SQLite files there.
+- **Upgrades from 0.15.3 or earlier** copy the earlier identity's data and Keychain items across once. The Keychain items are copied by a helper inside the app, signed with the earlier identifier so the earlier items open to it without a prompt; the copies open to Loupe and that helper only, never to an earlier Loupe. The helper takes no arguments, never changes or deletes an item, and never copies an item Loupe already has, saved or removed itself, or no longer refers to. The earlier items stay unchanged for going back.
 - **Debug builds** refuse to run outside `dev/sandbox.sh`, with their own home directory and keychain file, so development never opens your real connections or Keychain.
 
 ## What Loupe enforces

@@ -12,6 +12,7 @@ mod discover;
 mod glass;
 mod export;
 mod history;
+mod identity;
 mod introspect;
 mod jsontext;
 mod lex;
@@ -740,6 +741,9 @@ fn import_connections(app: State<'_, App>, path: String, keys: Vec<String>, envi
 pub fn run() {
     // A development build outside its sandbox stops here, before any window, file or Keychain access.
     devguard::enforce();
+    // An upgrade from dev.loupe.prototype carries its data across first: before the defaults below, the webview and
+    // anything that opens the data folder or the Keychain.
+    identity::migrate();
     menu::disable_text_assistance();
     // Screenshot automation of a development build (LOUPE_QA): the app never takes focus and its window stays behind
     // every other one, so the developer's desktop is left alone.

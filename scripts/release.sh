@@ -34,13 +34,23 @@ export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct "$sha")
 export RUSTFLAGS="--remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$work=/loupe"
 unset CARGO_TARGET_DIR
 # Built unsigned, then signed here: Tauri's signature carries no secure timestamp, which notarization requires.
-# The bundle holds one executable (no frameworks or helpers), so signing the bundle covers all code.
 npx tauri build --target universal-apple-darwin --bundles app
 app="$work/src-tauri/target/universal-apple-darwin/release/bundle/macos/Loupe.app"
 mkdir -p "$out"
 # Every licence notice the app's npm packages and Rust crates require, inside the signed bundle and next to the zip.
 scripts/notices.sh "$app/Contents/Resources/THIRD_PARTY_NOTICES.md"
 cp "$app/Contents/Resources/THIRD_PARTY_NOTICES.md" "$out/THIRD_PARTY_NOTICES-$version.md"
+# The identity migration helper (src-tauri/helper/identity-migrate.swift): signed with Loupe's identifier before 0.15.4,
+# so the earlier Loupe's Keychain items open to it, and with the designated requirement in scripts/helper.dr: Loupe's
+# identity, or this helper by the LoupeRole key of its embedded Info.plist. The items it copies open to those two only,
+# never to an earlier Loupe. Signed first: the bundle's signature seals it.
+helper="$app/Contents/Helpers/loupe-identity-migrate"
+mkdir -p "$(dirname "$helper")"
+for arch in arm64 x86_64; do
+  swiftc -O -target "$arch-apple-macos13.0" -file-prefix-map "$work=/loupe" -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker src-tauri/helper/Info.plist src-tauri/helper/identity-migrate.swift -o "$tmp/helper-$arch"
+done
+lipo -create "$tmp/helper-arm64" "$tmp/helper-x86_64" -output "$helper"
+codesign --force --options runtime --timestamp --sign "$identity" -i dev.loupe.prototype -r="$(cat scripts/helper.dr)" "$helper"
 codesign --force --options runtime --timestamp --sign "$identity" "$app"
 
 zip="$out/Loupe-$version.zip"

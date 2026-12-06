@@ -21,20 +21,29 @@ bin="$app/Contents/MacOS/loupe"
 info=$(codesign -dvv "$app" 2>&1)
 
 check "signature valid (deep, strict)" codesign --verify --deep --strict "$app"
-check "identifier dev.loupe.prototype" grep -qx 'Identifier=dev.loupe.prototype' <<<"$info"
+check "identifier io.github.alidevs.loupe" grep -qx 'Identifier=io.github.alidevs.loupe' <<<"$info"
 check "signed by Developer ID Application, team M49EW9S7D4" bash -c 'grep -q "^Authority=Developer ID Application: .*(M49EW9S7D4)" <<<"$1" && grep -qx "TeamIdentifier=M49EW9S7D4" <<<"$1"' _ "$info"
 check "hardened runtime" grep -q 'flags=.*(runtime)' <<<"$info"
 check "secure timestamp" grep -q '^Timestamp=' <<<"$info"
 check "no entitlements" bash -c '[ -z "$(codesign -d --entitlements - --xml "$1" 2>/dev/null)" ]' _ "$app"
-check "satisfies the Keychain requirement (scripts/loupe.dr)" codesign -v -R="$(sed 's/^designated => //' "$here/loupe.dr")" "$app"
+check "satisfies the requirement migrated Keychain items trust (scripts/helper.dr)" codesign -v -R="$(sed 's/^designated => //' "$here/helper.dr")" "$app"
+# The identity migration helper: the earlier identifier (to read the earlier Loupe's items), the requirement its copies
+# trust (scripts/helper.dr: Loupe, or the helper by its embedded Info.plist), and the same release properties as the app.
+helper="$app/Contents/Helpers/loupe-identity-migrate"
+hinfo=$(codesign -dvv "$helper" 2>&1)
+check "helper: identifier dev.loupe.prototype, Developer ID team M49EW9S7D4" bash -c 'grep -qx "Identifier=dev.loupe.prototype" <<<"$1" && grep -q "^Authority=Developer ID Application: .*(M49EW9S7D4)" <<<"$1" && grep -qx "TeamIdentifier=M49EW9S7D4" <<<"$1"' _ "$hinfo"
+check "helper: hardened runtime, secure timestamp" bash -c 'grep -q "flags=.*(runtime)" <<<"$1" && grep -q "^Timestamp=" <<<"$1"' _ "$hinfo"
+check "helper: designated requirement = scripts/helper.dr, embedded Info.plist" bash -c '[ "$(codesign -d -r- "$1" 2>&1 | grep "^designated")" = "$(csreq -r "$2" -t)" ] && grep -qx "Info.plist entries=3" <<<"$3"' _ "$helper" "$here/helper.dr" "$hinfo"
+check "helper: satisfies both requirements earlier Loupes' items trust (scripts/legacy.dr)" bash -c 'while read -r r; do codesign -v -R="$r" "$1" || exit 1; done < "$2"' _ "$helper" "$here/legacy.dr"
+check "helper: universal, minimum macOS = LSMinimumSystemVersion" bash -c 'm=$(plutil -extract LSMinimumSystemVersion raw "$1/Contents/Info.plist"); a=$(lipo -archs "$2"); [[ $a == *arm64* && $a == *x86_64* ]] && for a in arm64 x86_64; do [ "$(vtool -arch $a -show-build "$2" | awk "/minos/{print \$2}")" = "$m" ] || exit 1; done' _ "$app" "$helper"
 check "universal: arm64 + x86_64" bash -c 'a=$(lipo -archs "$1"); [[ $a == *arm64* && $a == *x86_64* ]]' _ "$bin"
 check "binary minimum macOS = LSMinimumSystemVersion (each arch)" bash -c 'm=$(plutil -extract LSMinimumSystemVersion raw "$1/Contents/Info.plist"); for a in arm64 x86_64; do [ "$(vtool -arch $a -show-build "$1/Contents/MacOS/loupe" | awk "/minos/{print \$2}")" = "$m" ] || { echo "$a minos differs from $m"; exit 1; }; done' _ "$app"
 check "notarization ticket stapled" xcrun stapler validate "$app"
 check "Gatekeeper accepts (quarantined)" spctl --assess --type execute -vv "$app"
-check "no build-machine paths" bash -c '! strings -n 6 "$1" | grep -q "/Users/"' _ "$bin"
+check "no build-machine paths" bash -c '! strings -n 6 "$1" "$2" | grep -q "/Users/"' _ "$bin" "$helper"
 # Terms that must never ship (names of private projects, hosts): kept out of this public script, set by the release machine.
 if [ -n "${LOUPE_PRIVATE_TERMS:-}" ]; then
-  check "no private terms (binary, resources)" bash -c '! grep -r -l -i -a -E "$2" "$1/Contents/MacOS" "$1/Contents/Resources"' _ "$app" "$LOUPE_PRIVATE_TERMS"
+  check "no private terms (binaries, resources)" bash -c '! grep -r -l -i -a -E "$2" "$1/Contents/MacOS" "$1/Contents/Helpers" "$1/Contents/Resources"' _ "$app" "$LOUPE_PRIVATE_TERMS"
 else
   echo "SKIP no private terms (LOUPE_PRIVATE_TERMS not set)"
 fi

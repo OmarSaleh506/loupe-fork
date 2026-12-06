@@ -1,6 +1,6 @@
 [package]
 name = "loupe"
-version = "0.15.3"
+version = "0.15.4"
 description = "Loupe, a database browser"
 edition = "2021"
 license = "MIT"
@@ -31,12 +31,15 @@ tauri-plugin-clipboard-manager = "2"
 rmcp = { version = "3.9", default-features = false, features = ["server"] }
 
 # Turns the system's text assistance off for the app before the webview exists (see src/menu.rs); asks the user to
-# authenticate before agents may write (src/mcp/auth.rs); reads the MCP grants without Keychain prompts (src/mcp).
+# authenticate before agents may write (src/mcp/auth.rs); reads the MCP grants without Keychain prompts (src/mcp);
+# carries an earlier identity's data across before Tauri starts (src/identity.rs).
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSObject", "NSString", "NSUserDefaults", "NSError"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSObject", "NSString", "NSUserDefaults", "NSError", "NSArray", "NSDictionary"] }
 objc2 = "0.6"
 block2 = "0.6"
 objc2-local-authentication = { version = "0.3", default-features = false, features = ["std", "LAContext", "block2"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "libc", "NSRunningApplication"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFString", "CFURL", "CFDate", "CFUserNotification"] }
 security-framework = "3"
 
 # A mock app handle for live tests of code that emits events (tx.rs).

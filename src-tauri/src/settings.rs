@@ -7,7 +7,7 @@ use std::sync::Mutex;
 pub const ENVIRONMENTS: [&str; 3] = ["production", "staging", "local"];
 
 #[cfg_attr(test, allow(dead_code))] // unit tests keep credentials in memory
-const SERVICE: &str = "dev.loupe.prototype";
+const SERVICE: &str = crate::identity::ID;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -128,22 +128,30 @@ fn entry(id: &str) -> Res<keyring::Entry> {
     keyring::Entry::new(SERVICE, id).map_err(|e| DbError::new("keychain", format!("Keychain unavailable: {e}")))
 }
 
+/// A missing item may still be waiting for the identity migration (a keychain locked at launch): it runs again, then
+/// the item is looked up once more.
 #[cfg(all(not(debug_assertions), not(test)))]
 pub fn read_password(id: &str) -> Res<Option<String>> {
-    match entry(id)?.get_password() {
+    let read = || match entry(id)?.get_password() {
         Ok(p) => Ok(Some(p)),
         Err(keyring::Error::NoEntry) => Ok(None),
         Err(e) => Err(DbError::new("keychain", format!("Could not read the password from the Keychain: {e}"))),
+    };
+    match read()? {
+        None if crate::identity::retry_keychain(id) => read(),
+        found => Ok(found),
     }
 }
 
 #[cfg(all(not(debug_assertions), not(test)))]
 pub fn write_password(id: &str, password: &str) -> Res<()> {
+    crate::identity::settle(id);
     entry(id)?.set_password(password).map_err(|e| DbError::new("keychain", format!("Could not save the password to the Keychain: {e}")))
 }
 
 #[cfg(all(not(debug_assertions), not(test)))]
 pub fn delete_password(id: &str) -> Res<()> {
+    crate::identity::settle(id);
     match entry(id)?.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
         Err(e) => Err(DbError::new("keychain", format!("Could not remove the password from the Keychain: {e}"))),

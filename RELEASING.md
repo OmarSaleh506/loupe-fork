@@ -14,7 +14,7 @@ Releases up to v0.15.1 were first published from `alidevs/loupe-releases`, now a
 
 1. **Developer ID Application certificate** for team M49EW9S7D4 (Account Holder creates it at developer.apple.com →
    Certificates, or Xcode → Settings → Accounts → Manage Certificates). It must be team M49EW9S7D4: Keychain items are
-   partitioned by team and `scripts/loupe.dr` names it.
+   partitioned by team, and `scripts/helper.dr` and `scripts/legacy.dr` name it.
 2. **Notary credentials** in the keychain, never in files or env:
    `xcrun notarytool store-credentials loupe-notary --apple-id <id> --team-id M49EW9S7D4` (app-specific password), or
    `--key AuthKey_X.p8 --key-id … --issuer …` (App Store Connect API key; delete the .p8 afterwards).
@@ -24,21 +24,18 @@ Releases up to v0.15.1 were first published from `alidevs/loupe-releases`, now a
    environment makes `scripts/verify.sh` fail if any of those strings appears in the app's binary or resources. Keep the
    list outside the repository, e.g. one `LOUPE_PRIVATE_TERMS=…` line in `~/.config/loupe/release.env`, and run
    `env $(cat ~/.config/loupe/release.env) scripts/publish.sh …`.
-5. **Moving Keychain items** from an Apple Development build (a Mac that ran self-signed development builds of Loupe
-   before its first Developer ID build): items such a build made trust only its certificate, so a Developer ID build
-   would prompt once per connection, and Loupe MCP (which reads its grants with prompts off) would turn AI access off.
+5. **Identity.** Since 0.15.4 Loupe is `io.github.alidevs.loupe` (bundle identifier, Keychain service, data folder);
+   up to 0.15.3 it was `dev.loupe.prototype`. `scripts/release.sh` builds the migration helper
+   (`src-tauri/helper/identity-migrate.swift`) into `Contents/Helpers`, signed with the earlier identifier and the
+   designated requirement in `scripts/helper.dr` (Loupe's identity, or the helper by the `LoupeRole` key of its
+   embedded `src-tauri/helper/Info.plist`); `scripts/verify.sh` checks that it satisfies both requirements earlier
+   items trust (`scripts/legacy.dr`) and that the app satisfies `scripts/helper.dr`. Keep shipping the helper: users may
+   skip releases. Its proof on disposable items:
    ```sh
-   dev/keychain-migrate-test.sh "Apple Development: …" "Developer ID Application: … (M49EW9S7D4)"           # throwaway keychain
-   dev/keychain-migrate-test.sh --login "Apple Development: …" "Developer ID Application: … (M49EW9S7D4)"   # login keychain, disposable items
-   swiftc -O scripts/keychain-migrate.swift -o /tmp/keychain-migrate
-   codesign -f -s "Apple Development: …" -i dev.loupe.prototype -r="$(cat scripts/loupe.dr)" /tmp/keychain-migrate
-   osascript -e 'tell application id "dev.loupe.prototype" to quit'
-   /tmp/keychain-migrate migrate dev.loupe.prototype
+   dev/identity-migrate-test.sh "Developer ID Application: … (M49EW9S7D4)"           # throwaway keychain
+   dev/identity-migrate-test.sh --login "Developer ID Application: … (M49EW9S7D4)"   # login keychain (partition lists)
    ```
-   It reads every item first (no prompts: one it cannot read stops the run unchanged), then re-creates each one so it
-   trusts `scripts/loupe.dr`, which both the Apple Development and the Developer ID certificates satisfy. The installed
-   build keeps working; the Developer ID build reads everything without prompts. After the switch, install only
-   Developer ID builds: items a Developer ID build creates trust Developer ID only.
+   Crash recovery is tested with `LOUPE_TEST_MIGRATION_ABORT=copied|data|webkit|keychain` (`src-tauri/src/identity.rs`).
 
 ## Each release
 
@@ -61,5 +58,6 @@ Releases up to v0.15.1 were first published from `alidevs/loupe-releases`, now a
    local dry run).
 3. Check as a user: `brew update && brew upgrade --cask loupe` (or `brew install --cask alidevs/tap/loupe`), launch.
 
-`brew uninstall --cask loupe` removes only the app; `zap` removes settings and history but never Keychain items.
+`brew uninstall --cask loupe` removes only the app; `zap` removes settings and history (both identities' folders) but
+never Keychain items.
 Never `--no-quarantine`, never ask users to bypass Gatekeeper: a release that Gatekeeper refuses is not published.
