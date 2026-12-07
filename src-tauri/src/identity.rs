@@ -148,10 +148,10 @@ fn copy_into_place(src: &Path, dst: &Path, prepare_staging: impl FnOnce(&Path) -
     Ok(())
 }
 
-/// Test hook for the crash-recovery matrix (RELEASING.md): LOUPE_TEST_MIGRATION_ABORT=<point> stops the process there,
-/// as a crash or power loss would.
-fn abort_point(name: &str) {
-    if std::env::var("LOUPE_TEST_MIGRATION_ABORT").is_ok_and(|v| v == name) {
+/// Test hook for the crash-recovery matrix (RELEASING.md): LOUPE_TEST_ABORT=<point> stops the process there, as a crash
+/// or power loss would. Points: the migration's steps here, and a policy save or revocation in mcp.
+pub(crate) fn abort_point(name: &str) {
+    if std::env::var("LOUPE_TEST_ABORT").is_ok_and(|v| v == name) {
         std::process::abort();
     }
 }

@@ -450,20 +450,24 @@ impl Mcp {
     }
     /// A change made in Settings: saved as the new grants (Keychain, never above Read-only) and the new file. Starts
     /// from the effective policy, so whatever the file claimed beyond the grants is dropped rather than confirmed.
-    /// Read & write survives only for connections already authorized in this session.
+    /// Read & write survives only for connections already authorized in this session. The earlier identity's policy is
+    /// narrowed first: interrupted anywhere after that, a revocation can no longer come back by going back to it.
     fn save(&self, edit: impl FnOnce(&mut Policy)) -> Res<Policy> {
         let held = self.saving.lock().unwrap();
         let mut next = self.policy();
         edit(&mut next);
         self.session_writes.lock().unwrap().retain(|id| next.permission(id) == Permission::Write);
+        narrow_legacy(&next);
+        crate::identity::abort_point("save-legacy");
         let g = Grants { enabled: next.enabled, permissions: next.permissions.clone(), dashboards: next.dashboards, exports: next.exports, production_exports: next.production_exports }.capped();
         if self.keychain.load(std::sync::atomic::Ordering::SeqCst) {
             settings::write_password(GRANTS, &serde_json::to_string(&g).expect("grants serialize"))?;
         }
+        crate::identity::abort_point("save-grants");
         *self.grants.lock().unwrap() = Some(g);
         *self.notice.lock().unwrap() = None;
         store(&self.dir(), &next)?;
-        narrow_legacy(&next);
+        crate::identity::abort_point("save-file");
         drop(held);
         self.changed();
         Ok(next)

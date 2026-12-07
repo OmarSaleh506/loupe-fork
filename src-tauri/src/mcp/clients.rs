@@ -279,6 +279,7 @@ pub async fn mcp_revoke(h: tauri::AppHandle, kind: String) -> Res<Vec<Status>> {
     if let Err(e) = settings::delete_password(&server::secret_account(&c.id)) {
         eprintln!("Loupe MCP: {}", e.message);
     }
+    crate::identity::abort_point("revoke-secret");
     let id = c.id.clone();
     tauri::async_runtime::spawn_blocking(move || uninstall(kind, &id)).await.map_err(|e| DbError::input(e.to_string()))??;
     Ok(statuses(&m))

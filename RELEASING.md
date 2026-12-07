@@ -35,7 +35,8 @@ Releases up to v0.15.1 were first published from `alidevs/loupe-releases`, now a
    dev/identity-migrate-test.sh "Developer ID Application: … (M49EW9S7D4)"           # throwaway keychain
    dev/identity-migrate-test.sh --login "Developer ID Application: … (M49EW9S7D4)"   # login keychain (partition lists)
    ```
-   Crash recovery is tested with `LOUPE_TEST_MIGRATION_ABORT=copied|data|webkit|keychain` (`src-tauri/src/identity.rs`).
+   Crash recovery is tested with `LOUPE_TEST_ABORT=<point>` (`copied`, `data`, `webkit`, `keychain` in
+   `src-tauri/src/identity.rs`; `save-legacy`, `save-grants`, `save-file`, `revoke-secret` in `src-tauri/src/mcp`).
 
 ## Each release
 
