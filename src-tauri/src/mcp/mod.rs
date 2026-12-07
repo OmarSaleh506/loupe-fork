@@ -264,6 +264,17 @@ fn narrower(a: Permission, b: Permission) -> Permission {
     }
 }
 
+/// Does `after` only take away from `before`: no switch turned on, no permission raised or added, no client added?
+fn takes_away_only(before: &Policy, after: &Policy) -> bool {
+    let off = |b: bool, a: bool| b || !a;
+    off(before.enabled, after.enabled)
+        && off(before.dashboards, after.dashboards)
+        && off(before.exports, after.exports)
+        && off(before.production_exports, after.production_exports)
+        && after.permissions.iter().all(|(id, p)| narrower(*p, before.permission(id)) == *p)
+        && after.clients.iter().all(|c| before.clients.iter().any(|b| b.id == c.id))
+}
+
 impl Grants {
     /// At most Read-only on every connection: what may be stored or trusted from storage.
     fn capped(mut self) -> Self {
@@ -366,6 +377,9 @@ pub struct Inner {
     notice: Mutex<Option<String>>,
     /// Grants are kept in the Keychain (off in unit tests, which never touch it).
     keychain: std::sync::atomic::AtomicBool,
+    /// The earlier version's grants are still to be carried across (load_grants returned false): everything shows as
+    /// off until they arrive, so the policy shown is no base for a change that only takes something away (see save).
+    pending: std::sync::atomic::AtomicBool,
     /// Held while the policy is changed, so two changes never overwrite each other.
     saving: Mutex<()>,
     handle: OnceLock<tauri::AppHandle>,
@@ -452,18 +466,41 @@ impl Mcp {
     /// from the effective policy, so whatever the file claimed beyond the grants is dropped rather than confirmed.
     /// Read & write survives only for connections already authorized in this session. The earlier identity's policy is
     /// narrowed first: interrupted anywhere after that, a revocation can no longer come back by going back to it.
-    fn save(&self, edit: impl FnOnce(&mut Policy)) -> Res<Policy> {
+    /// While the earlier grants are still to be carried across, the edit is applied to the file as it is as well: the
+    /// earlier identity loses only what the user took away, and a change that only takes away (a revoked client, a
+    /// lowered permission, a switch turned off) is made to the file alone, leaving the grants to arrive, so nothing the
+    /// user did not touch is lost or turned on. A change that grants something starts over from what Settings shows.
+    fn save(&self, mut edit: impl FnMut(&mut Policy)) -> Res<Policy> {
+        use std::sync::atomic::Ordering::SeqCst;
         let held = self.saving.lock().unwrap();
+        let pending = self.pending.load(SeqCst).then(|| {
+            let on_disk = load(&self.dir());
+            let mut edited = on_disk.clone();
+            edit(&mut edited);
+            // Unchanged on disk (switching on what the file already has on): it grants what Settings shows as off.
+            let changed = serde_json::to_value(&edited).ok() != serde_json::to_value(&on_disk).ok();
+            (changed && takes_away_only(&on_disk, &edited), edited)
+        });
+        if let Some((true, edited)) = &pending {
+            narrow_legacy(edited);
+            crate::identity::abort_point("save-legacy");
+            store(&self.dir(), edited)?;
+            crate::identity::abort_point("save-file");
+            drop(held);
+            self.changed();
+            return Ok(self.policy());
+        }
         let mut next = self.policy();
         edit(&mut next);
         self.session_writes.lock().unwrap().retain(|id| next.permission(id) == Permission::Write);
-        narrow_legacy(&next);
+        narrow_legacy(pending.as_ref().map_or(&next, |(_, edited)| edited));
         crate::identity::abort_point("save-legacy");
         let g = Grants { enabled: next.enabled, permissions: next.permissions.clone(), dashboards: next.dashboards, exports: next.exports, production_exports: next.production_exports }.capped();
-        if self.keychain.load(std::sync::atomic::Ordering::SeqCst) {
+        if self.keychain.load(SeqCst) {
             settings::write_password(GRANTS, &serde_json::to_string(&g).expect("grants serialize"))?;
         }
         crate::identity::abort_point("save-grants");
+        self.pending.store(false, SeqCst);
         *self.grants.lock().unwrap() = Some(g);
         *self.notice.lock().unwrap() = None;
         store(&self.dir(), &next)?;
@@ -497,6 +534,7 @@ impl Mcp {
                 eprintln!("Loupe MCP: the earlier version's grants are not carried across yet; AI access stays off.");
                 *self.notice.lock().unwrap() = Some("AI access is off until Loupe can read the permissions it carried over from the earlier version (the keychain may have been locked). Open Loupe again with the keychain unlocked; if it stays off, turn it on here.".into());
                 *self.grants.lock().unwrap() = Some(Grants::default());
+                self.pending.store(true, std::sync::atomic::Ordering::SeqCst);
                 return false;
             }
             Ok(None) => {
@@ -658,9 +696,8 @@ impl Mcp {
     pub fn connection_saved(&self, cfg: &ConnConfig) {
         let narrow = cfg.environment.as_deref() == Some("production") && !cfg.allow_write && self.policy().permission(&cfg.id) == Permission::Write;
         if narrow {
-            let id = cfg.id.clone();
             let _ = self.save(|p| {
-                p.permissions.insert(id, Permission::Read);
+                p.permissions.insert(cfg.id.clone(), Permission::Read);
             });
         }
         let (me, cfg) = (self.clone(), cfg.clone());
@@ -1064,6 +1101,34 @@ mod tests {
         m.save(|p| p.enabled = true).unwrap();
         std::fs::write(file(&dir), r#"{"enabled": true, "permissions": {"c": "write""#).unwrap();
         assert!(!m.policy().enabled && m.policy().permission("c") == Permission::Off);
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// Revoked while the earlier version's grants are still to be carried across (all shows as off): only what was
+    /// taken away goes, nothing is granted meanwhile, and a change that grants something starts from what Settings shows.
+    #[test]
+    fn a_revocation_while_grants_are_pending_keeps_the_rest() {
+        let dir = std::env::temp_dir().join(format!("loupe-mcp-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let m = Mcp::default();
+        *m.dir.lock().unwrap() = dir.clone();
+        *m.grants.lock().unwrap() = Some(Grants::default());
+        m.pending.store(true, std::sync::atomic::Ordering::SeqCst);
+        std::fs::write(file(&dir), r#"{"enabled": true, "permissions": {"c": "read", "d": "read"}, "clients": [{"id": "a", "kind": "omp", "createdAt": 1}, {"id": "b", "kind": "opencode", "createdAt": 1}]}"#).unwrap();
+        m.save(|p| p.clients.retain(|c| c.id != "a")).unwrap();
+        m.save(|p| {
+            p.permissions.remove("d");
+        })
+        .unwrap();
+        let on_disk = load(&dir);
+        assert!(on_disk.enabled && on_disk.permission("c") == Permission::Read && on_disk.permission("d") == Permission::Off);
+        assert_eq!(on_disk.clients.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["b"]);
+        assert!(!m.policy().enabled, "nothing is granted before the earlier grants arrive");
+        assert!(m.pending.load(std::sync::atomic::Ordering::SeqCst));
+        // Turning it on is a change that grants: Settings starts over from what it shows, and the wait is over.
+        m.save(|p| p.enabled = true).unwrap();
+        assert!(!m.pending.load(std::sync::atomic::Ordering::SeqCst));
+        assert!(m.policy().enabled && m.policy().permission("c") == Permission::Off);
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
